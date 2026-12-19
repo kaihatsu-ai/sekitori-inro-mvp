@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>席取印籠（小田急・朝通勤版）</title>
+  <style>
+    /* ==========================================================================
+       デザイン変数：江戸×通勤（藍・墨・金・シアン）の片手操作向けテーマ
+       ========================================================================== */
+    :root {
+      --bg-ink: #080c14;
+      --bg-indigo: #0e1a2e;
+      --surface: #122037;
+      --surface-elevated: #1a2d4b;
+      --border-gold: rgba(230, 195, 92, 0.34);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text-main: #f5f7fb;
+      --text-muted: #9eb0c9;
+      --gold: #e6c35c;
+      --gold-bright: #ffe89e;
+      --cyan: #38e8ff;
+      --cyan-soft: rgba(56, 232, 255, 0.16);
+      --gold-soft: rgba(230, 195, 92, 0.16);
+      --success: #34d399;
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 10px;
+      --glow-lit: 0 0 36px rgba(230, 195, 92, 0.32), 0 0 72px rgba(56, 232, 255, 0.24);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, #1d365c 0%, var(--bg-indigo) 42%, var(--bg-ink) 100%);
+      color: var(--text-main);
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* 縦長スマホ表示想定（最大幅430px前後） */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* 1. ヘッダー */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(18, 32, 55, 0.9);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .status-badge.is-active {
+      color: var(--bg-ink);
+      background: linear-gradient(135deg, var(--gold-bright), var(--cyan));
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(56, 232, 255, 0.35);
+    }
+
+    /* 2. 乗車コンテキスト帯 */
+    .context-bar {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .context-bar:hover, .context-bar:focus-visible {
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .context-bar:active {
+      transform: scale(0.99);
+    }
+
+    .context-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .context-route {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .context-meta {
+      font-size: 12px;
+      color: var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .context-action {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* 3. 中央の印籠エリア */
+    .inro-stage {
+      flex: 1;
+      min-height: 280px;
+      padding: 20px 16px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(230, 195, 92, 0.12), transparent 64%),
+        var(--surface);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+    }
+
+    .inro-stage.is-lit {
+      border-color: rgba(56, 232, 255, 0.78);
+      box-shadow: var(--glow-lit);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(56, 232, 255, 0.24), rgba(230, 195, 92, 0.15) 48%, var(--surface) 78%);
+    }
+
+    .aura-ring {
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(230, 195, 92, 0.35);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .inro-stage.is-lit .aura-ring {
+      opacity: 1;
+      animation: auraPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.45;
+        border-color: rgba(230, 195, 92, 0.65);
+      }
+      50% {
+        transform: scale(1.18);
+        opacity: 1;
+        border-color: rgba(56, 232, 255, 0.9);
+      }
+    }
+
+    .inro-svg {
+      width: 170px;
+      height: 170px;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+    }
+
+    .inro-stage.is-lit .inro-svg {
+      transform: translateY(-4px) scale(1.04);
+      filter:
+        drop-shadow(0 0 18px rgba(255, 232, 158, 0.72))
+        drop-shadow(0 0 34px rgba(56, 232, 255, 0.55));
+    }
+
+    .inro-caption {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inro-headline {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+    }
+
+    .serial-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(8, 12, 20, 0.75);
+      border: 1px solid rgba(56, 232, 255, 0.42);
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .serial-pill.is-idle {
+      border-color: var(--border-subtle);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* 4. 下部アクションボタン */
+    .action-btn {
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.2s ease;
+    }
+
+    .action-btn.is-ready {
+      color: var(--bg-ink);
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 58%, var(--cyan) 145%);
+      box-shadow: 0 8px 24px rgba(230, 195, 92, 0.34);
+    }
+
+    .action-btn.is-ready:hover {
+      filter: brightness(1.06);
+    }
+
+    .action-btn.is-ready:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn.is-done {
+      color: var(--text-muted);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      cursor: default;
+    }
+
+    /* 5. 最下部カード */
+    .footer-card {
+      padding: 14px;
+      background: rgba(18, 32, 55, 0.94);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .points-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .points-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .points-right {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .points-value {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .points-delta {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    .sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+    }
+
+    .ghost-btn {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-ink);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .ghost-btn.is-accent {
+      border-color: var(--border-gold);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+    }
+
+    .ghost-btn:active {
+      transform: scale(0.99);
+    }
+
+    .disclaimer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .reset-btn {
+      flex-shrink: 0;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: var(--text-main);
+      border-color: var(--gold);
+    }
+
+    /* モーダル / ボトムシート */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 14, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+      padding: 12px;
+    }
+
+    .sheet-backdrop.is-open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border: none;
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .chip-grid.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .chip-grid.cols-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .chip {
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-ink);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .chip.is-selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+    }
+
+    /* 路線投票リスト */
+    .route-card {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-ink);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .route-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .route-name {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .route-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .vote-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .vote-btn.is-voted {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* ポイント履歴リスト */
+    .ledger-item {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-ink);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ledger-reason {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .ledger-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ledger-delta {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--success);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .ledger-delta.is-minus {
+      color: var(--gold-bright);
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(8, 12, 20, 0.96);
+      border: 1px solid var(--cyan);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .match-banner {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+    }
+    .match-badge {
+      flex: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #334155;
+      color: #fff;
+    }
+    .match-main { font-size: 13px; font-weight: 800; }
+    .match-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .match-banner[data-tier="1"] { background: rgba(230, 195, 92, 0.14); border-color: var(--gold); }
+    .match-banner[data-tier="1"] .match-badge { background: #b47b00; }
+    .match-banner[data-tier="2"] { background: rgba(56, 232, 255, 0.12); border-color: var(--cyan); }
+    .match-banner[data-tier="2"] .match-badge { background: #155e75; }
+    .match-banner[data-tier="3"] { background: rgba(52, 211, 153, 0.12); border-color: var(--success); }
+    .match-banner[data-tier="3"] .match-badge { background: #065f46; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-shell">
+    <!-- 1. ヘッダー -->
+    <header class="header">
+      <div>
+        <div class="brand-title">席取印籠</div>
+        <div id="lineHeaderLabel" class="brand-sub">小田急線・上り（朝通勤版）</div>
+      </div>
+      <div id="statusBadge" class="status-badge">未発動</div>
+    </header>
+
+    <!-- 2. 乗車コンテキスト帯 -->
+    <button id="contextBar" class="context-bar" type="button" aria-label="乗車条件を変更">
+      <div class="context-main">
+        <div id="contextRoute" class="context-route">急行｜町田 → 新宿</div>
+        <div id="contextMeta" class="context-meta">
+          <span>5号車</span>
+          <span>3番ドア</span>
+          <span>朝8時台想定</span>
+        </div>
+      </div>
+      <span class="context-action">変更</span>
+    </button>
+
+    <!-- 3. 中央の印籠エリア -->
+    <section id="inroStage" class="inro-stage" aria-label="印籠表示エリア">
+      <div class="aura-ring" aria-hidden="true"></div>
+
+      <svg id="inroSvg" class="inro-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldGrad" x1="35" y1="20" x2="165" y2="180" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF0B8" />
+            <stop offset="50%" stop-color="#D4AF37" />
+            <stop offset="100%" stop-color="#8A6314" />
+          </linearGradient>
+        </defs>
+        <!-- 紐・根付 -->
+        <path d="M100 18 C82 18 76 34 86 44 L114 44 C124 34 118 18 100 18 Z" fill="url(#goldGrad)" />
+        <circle cx="100" cy="24" r="7" fill="#38E8FF" />
+        <!-- 印籠本体 -->
+        <rect x="46" y="44" width="108" height="132" rx="22" fill="#101B2E" stroke="url(#goldGrad)" stroke-width="5" />
+        <!-- 蓋の合わせ目 -->
+        <line id="inroSeam" x1="48" y1="96" x2="152" y2="96" stroke="#E6C35C" stroke-width="3" />
+        <!-- 中央の席取紋章 -->
+        <circle id="inroMedallion" cx="100" cy="112" r="34" fill="#162844" stroke="url(#goldGrad)" stroke-width="3" />
+        <path d="M100 84 L124 112 L100 140 L76 112 Z" stroke="#E6C35C" stroke-width="2.5" fill="rgba(230,195,92,0.12)" />
+        <text x="100" y="120" text-anchor="middle" fill="#FFE89E" font-size="22" font-weight="900" font-family="serif">席</text>
+      </svg>
+
+      <div class="inro-caption">
+        <div id="inroHeadline" class="inro-headline">印籠は閉じています</div>
+        <div id="serialPill" class="serial-pill is-idle">発動すると動的シリアルが表示されます</div>
+      </div>
+    </section>
+
+    <div id="match-banner" class="match-banner" data-tier="3" role="status" aria-live="polite">
+      <span id="match-badge" class="match-badge">先駆け印籠</span>
+      <div class="match-texts">
+        <div id="match-main" class="match-main">本日の小田急線・一番乗り（開拓者モード）</div>
+        <div id="match-sub" class="match-sub">※混雑・車両状況により着席を保証するものではありません</div>
+      </div>
+    </div>
+
+    <!-- 4. 下部アクションボタン -->
+    <button id="activateBtn" class="action-btn is-ready" type="button">
+      印籠をかざす（+10pt）
+    </button>
+
+    <!-- 5. 最下部カード -->
+    <footer class="footer-card">
+      <div class="points-row">
+        <span class="points-label">保有ポイント</span>
+        <div class="points-right">
+          <span id="pointsValue" class="points-value">保有：120pt</span>
+          <span id="pointsDelta" class="points-delta" hidden>+10pt</span>
+        </div>
+      </div>
+
+      <div class="sub-actions">
+        <button id="openLedgerBtn" class="ghost-btn" type="button">ポイント履歴</button>
+        <button id="openVoteBtn" class="ghost-btn is-accent" type="button">
+          <span id="voteBtnText">次の路線に投票</span>
+        </button>
+      </div>
+
+      <div class="disclaimer-row">
+        <span>※混雑・車両状況により着席を保証するものではありません</span>
+        <button id="nextDayResetBtn" class="reset-btn" type="button" title="検証用に翌日扱いでリセット">翌日リセット（検証用）</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 乗車条件変更モーダル -->
+  <div id="contextModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="contextModalTitle">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 id="contextModalTitle" class="sheet-title">乗車条件を変更</h2>
+        <button type="button" class="close-btn" data-close="contextModal">閉じる</button>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">種別</div>
+        <div id="typeChips" class="chip-grid"></div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">乗車駅</div>
+        <div id="boardChips" class="chip-grid cols-4"></div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">降車駅</div>
+        <div id="alightChips" class="chip-grid cols-4"></div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">号車（1〜10号車）</div>
+        <div id="carChips" class="chip-grid cols-5"></div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">ドア位置（1〜4番ドア）</div>
+        <div id="doorChips" class="chip-grid cols-4"></div>
+      </div>
+
+      <button id="saveContextBtn" class="action-btn is-ready" type="button">この条件で保存</button>
+    </div>
+  </div>
+
+  <!-- 路線解禁投票シート -->
+  <div id="voteModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="voteModalTitle">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 id="voteModalTitle" class="sheet-title">次の路線に投票する</h2>
+        <button type="button" class="close-btn" data-close="voteModal">閉じる</button>
+      </div>
+      <div class="field-label">1路線1票で投票できます。解禁候補ライン（50票）に達した路線から順次マスタ追加します。</div>
+      <div id="voteList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- ポイント履歴シート -->
+  <div id="ledgerModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="ledgerModalTitle">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 id="ledgerModalTitle" class="sheet-title">ポイント台帳（履歴）</h2>
+        <button type="button" class="close-btn" data-close="ledgerModal">閉じる</button>
+      </div>
+      <div id="ledgerList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // 横展開しやすいマスタ配列（初期値：小田急線・上り）
+      const MASTER = {
+        lineLabel: "小田急線・上り（朝通勤版）",
+        trainTypes: ["各駅停車", "急行", "快速急行"],
+        stations: ["町田", "登戸", "代々木上原", "新宿"],
+        cars: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        doors: [1, 2, 3, 4],
+        candidateThreshold: 50,
+        routes: [
+          { id: "chiyoda", name: "東京メトロ千代田線", note: "代々木上原から直通", votes: 38 },
+          { id: "yokohama", name: "JR横浜線", note: "町田で乗り換え需要", votes: 21 },
+          { id: "denentoshi", name: "東急田園都市線", note: "長距離×朝上りの混雑帯", votes: 14 },
+          { id: "keio", name: "京王線", note: "新宿エリアの通勤需要", votes: 9 }
+        ]
+      };
+
+      const STORAGE_KEY = "sekitori_inro_mvp_ja_v1";
+      const DAILY_REWARD = 10;
+      const VOTE_REWARD = 5;
+
+      function formatDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function nowLabel() {
+        const d = new Date();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return `${m}/${day} ${hh}:${mm}`;
+      }
+
+      function defaultState() {
+        return {
+          points: 120,
+          simulatedDayOffset: 0,
+          lastActivatedDate: null,
+          serialBase: null,
+          votedRouteId: null,
+          voteBonusClaimed: false,
+          routeVotes: Object.fromEntries(MASTER.routes.map((r) => [r.id, r.votes])),
+          context: {
+            trainType: "急行",
+            board: "町田",
+            alight: "新宿",
+            car: 5,
+            door: 3
+          },
+          ledger: [
+            { id: "init-1", reason: "初期登録ボーナス", delta: 120, createdAt: "事前付与" }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            routeVotes: { ...base.routeVotes, ...(parsed.routeVotes || {}) },
+            context: { ...base.context, ...(parsed.context || {}) },
+            ledger: Array.isArray(parsed.ledger) && parsed.ledger.length ? parsed.ledger : base.ledger
+          };
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // プライベートブラウズ等で保存できない場合はメモリ上で継続
+        }
+      }
+
+      let state = loadState();
+      let draftContext = { ...state.context };
+      let tickerId = null;
+
+      function currentLogicalDateKey() {
+        const d = new Date();
+        d.setDate(d.getDate() + (state.simulatedDayOffset || 0));
+        return formatDateKey(d);
+      }
+
+      function isActivatedToday() {
+        return state.lastActivatedDate === currentLogicalDateKey();
+      }
+
+      function generateSerialBase() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 4; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      function formatDynamicSerial() {
+        const now = new Date();
+        const sec = String(now.getSeconds()).padStart(2, "0");
+        const base = state.serialBase || "A8F2";
+        return `券面 #${base}-${sec}秒 ｜ 09:30まで有効`;
+      }
+
+      // DOM参照
+      const lineHeaderLabel = document.getElementById("lineHeaderLabel");
+      const statusBadge = document.getElementById("statusBadge");
+      const contextRoute = document.getElementById("contextRoute");
+      const contextMeta = document.getElementById("contextMeta");
+      const inroStage = document.getElementById("inroStage");
+      const inroMedallion = document.getElementById("inroMedallion");
+      const inroSeam = document.getElementById("inroSeam");
+      const inroHeadline = document.getElementById("inroHeadline");
+      const serialPill = document.getElementById("serialPill");
+      const activateBtn = document.getElementById("activateBtn");
+      const pointsValue = document.getElementById("pointsValue");
+      const pointsDelta = document.getElementById("pointsDelta");
+      const voteBtnText = document.getElementById("voteBtnText");
+      const toastEl = document.getElementById("toast");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("is-visible"), 2300);
+      }
+
+      function appendLedger(reason, delta) {
+        state.points = Math.max(0, state.points + delta);
+        state.ledger.unshift({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          reason,
+          delta,
+          createdAt: nowLabel()
+        });
+        state.ledger = state.ledger.slice(0, 30);
+      }
+
+      function render() {
+        const active = isActivatedToday();
+        const dayNote = state.simulatedDayOffset > 0 ? `（検証+${state.simulatedDayOffset}日）` : "";
+        lineHeaderLabel.textContent = `${MASTER.lineLabel}${dayNote}`;
+
+        statusBadge.textContent = active ? "本日発動済み" : "未発動";
+        statusBadge.classList.toggle("is-active", active);
+
+        contextRoute.textContent = `${state.context.trainType}｜${state.context.board} → ${state.context.alight}`;
+        contextMeta.innerHTML = `<span>${state.context.car}号車</span><span>${state.context.door}番ドア</span><span>朝8時台想定</span>`;
+
+        inroStage.classList.toggle("is-lit", active);
+        if (active) {
+          inroHeadline.textContent = "席取印籠 光臨中";
+          serialPill.classList.remove("is-idle");
+          serialPill.textContent = formatDynamicSerial();
+          inroMedallion.setAttribute("fill", "#153A52");
+          inroMedallion.setAttribute("stroke", "#38E8FF");
+          inroSeam.setAttribute("stroke", "#38E8FF");
+        } else {
+          inroHeadline.textContent = "印籠は閉じています";
+          serialPill.classList.add("is-idle");
+          serialPill.textContent = "発動すると動的シリアルが表示されます";
+          inroMedallion.setAttribute("fill", "#162844");
+          inroMedallion.setAttribute("stroke", "url(#goldGrad)");
+          inroSeam.setAttribute("stroke", "#E6C35C");
+        }
+
+        activateBtn.disabled = active;
+        activateBtn.classList.toggle("is-ready", !active);
+        activateBtn.classList.toggle("is-done", active);
+        activateBtn.textContent = active ? "本日分は発動済み" : `印籠をかざす（+${DAILY_REWARD}pt）`;
+
+        pointsValue.textContent = `保有：${state.points}pt`;
+
+        const topRoute = [...MASTER.routes].sort(
+          (a, b) => (state.routeVotes[b.id] || 0) - (state.routeVotes[a.id] || 0)
+        )[0];
+        if (topRoute) {
+          const rem = Math.max(0, MASTER.candidateThreshold - (state.routeVotes[topRoute.id] || 0));
+          voteBtnText.textContent = rem === 0 ? "路線投票（候補到達あり）" : `路線投票（あと${rem}票）`;
+        }
+      }
+
+      function startTicker() {
+        clearInterval(tickerId);
+        tickerId = setInterval(() => {
+          if (isActivatedToday()) {
+            serialPill.textContent = formatDynamicSerial();
+          }
+        }, 1000);
+      }
+
+      // 1日1回の印籠発動
+      activateBtn.addEventListener("click", () => {
+        if (isActivatedToday()) return;
+        state.lastActivatedDate = currentLogicalDateKey();
+        state.serialBase = generateSerialBase();
+        appendLedger(
+          `朝の印籠発動（${state.context.trainType}・${state.context.car}号車）`,
+          DAILY_REWARD
+        );
+        saveState();
+
+        pointsDelta.hidden = false;
+        pointsDelta.textContent = `+${DAILY_REWARD}pt`;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(45); } catch (_) {}
+        }
+        showToast(`印籠が光りました！ +${DAILY_REWARD}pt`);
+        render();
+        if (typeof syncCheckinToGas === "function") {
+          syncCheckinToGas({
+            lineId: "odakyu_odawara",
+            departTime: "08:04",
+            carNo: state.context.car,
+            doorNo: state.context.door
+          }).catch(() => {});
+        }
+      });
+
+      // 検証用：翌日リセット
+      document.getElementById("nextDayResetBtn").addEventListener("click", () => {
+        state.simulatedDayOffset = (state.simulatedDayOffset || 0) + 1;
+        pointsDelta.hidden = true;
+        saveState();
+        showToast("翌日扱いに進めました（本日未発動）");
+        render();
+      });
+
+      // モーダル制御
+      function openModal(id) {
+        document.getElementById(id).classList.add("is-open");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("is-open");
+      }
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("is-open");
+        });
+      });
+
+      // 乗車条件変更モーダル
+      function renderChips(containerId, items, selected, onSelect) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = "";
+        items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (item === selected ? " is-selected" : "");
+          btn.textContent = typeof item === "number" ? `${item}` : item;
+          btn.addEventListener("click", () => {
+            onSelect(item);
+            renderContextModal();
+          });
+          el.appendChild(btn);
+        });
+      }
+
+      function renderContextModal() {
+        renderChips("typeChips", MASTER.trainTypes, draftContext.trainType, (v) => { draftContext.trainType = v; });
+        renderChips("boardChips", MASTER.stations, draftContext.board, (v) => { draftContext.board = v; });
+        renderChips("alightChips", MASTER.stations, draftContext.alight, (v) => { draftContext.alight = v; });
+        renderChips("carChips", MASTER.cars, draftContext.car, (v) => { draftContext.car = v; });
+        renderChips("doorChips", MASTER.doors, draftContext.door, (v) => { draftContext.door = v; });
+      }
+
+      document.getElementById("contextBar").addEventListener("click", () => {
+        draftContext = { ...state.context };
+        renderContextModal();
+        openModal("contextModal");
+      });
+
+      document.getElementById("saveContextBtn").addEventListener("click", () => {
+        state.context = { ...draftContext };
+        saveState();
+        closeModal("contextModal");
+        showToast("乗車条件を保存しました");
+        render();
+      });
+
+      // 路線解禁投票シート（1路線1票＋「あと◯票で候補入り」）
+      function renderVoteList() {
+        const list = document.getElementById("voteList");
+        list.innerHTML = "";
+        MASTER.routes.forEach((route) => {
+          const votes = state.routeVotes[route.id] || 0;
+          const isVoted = state.votedRouteId === route.id;
+          const remaining = Math.max(0, MASTER.candidateThreshold - votes);
+          const pct = Math.min(100, Math.round((votes / MASTER.candidateThreshold) * 100));
+
+          const card = document.createElement("div");
+          card.className = "route-card";
+
+          const top = document.createElement("div");
+          top.className = "route-top";
+
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <div class="route-name">${route.name}</div>
+            <div class="route-sub">${route.note} ｜ 現在 ${votes}票（${remaining === 0 ? "候補入り達成！" : `あと${remaining}票で候補入り`}）</div>
+          `;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "vote-btn" + (isVoted ? " is-voted" : "");
+          btn.textContent = isVoted ? "投票済み" : "投票する";
+          btn.addEventListener("click", () => {
+            if (isVoted) return;
+            if (state.votedRouteId && state.routeVotes[state.votedRouteId] > 0) {
+              state.routeVotes[state.votedRouteId] -= 1;
+            }
+            state.votedRouteId = route.id;
+            state.routeVotes[route.id] = (state.routeVotes[route.id] || 0) + 1;
+
+            if (!state.voteBonusClaimed) {
+              state.voteBonusClaimed = true;
+              appendLedger(`路線投票参加（${route.name}）`, VOTE_REWARD);
+              pointsDelta.hidden = false;
+              pointsDelta.textContent = `+${VOTE_REWARD}pt`;
+              showToast(`${route.name} に投票しました（+${VOTE_REWARD}pt）`);
+            } else {
+              showToast(`投票先を ${route.name} に変更しました`);
+            }
+
+            saveState();
+            if (typeof sendVoteToGas === "function") {
+              sendVoteToGas(route.id).catch(() => {});
+            }
+            renderVoteList();
+            render();
+          });
+
+          top.append(info, btn);
+
+          const track = document.createElement("div");
+          track.className = "progress-track";
+          track.innerHTML = `<div class="progress-fill" style="width:${pct}%"></div>`;
+
+          card.append(top, track);
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById("openVoteBtn").addEventListener("click", () => {
+        renderVoteList();
+        openModal("voteModal");
+      });
+
+      // ポイント履歴シート
+      function renderLedgerList() {
+        const list = document.getElementById("ledgerList");
+        list.innerHTML = "";
+        state.ledger.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "ledger-item";
+          const isMinus = item.delta < 0;
+          const sign = item.delta > 0 ? `+${item.delta}` : `${item.delta}`;
+          row.innerHTML = `
+            <div>
+              <div class="ledger-reason">${item.reason}</div>
+              <div class="ledger-time">${item.createdAt}</div>
+            </div>
+            <div class="ledger-delta ${isMinus ? "is-minus" : ""}">${sign}pt</div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById("openLedgerBtn").addEventListener("click", () => {
+        renderLedgerList();
+        openModal("ledgerModal");
+      });
+
+      render();
+      startTicker();
+    })();
+
+function getTimeSlot(departTime) {
+  const hour = departTime ? String(departTime).split(":")[0] : "08";
+  return `slot_${hour.padStart(2, "0")}`;
+}
+
+function renderMatchBanner(ctx, counts) {
+  const banner = document.getElementById("match-banner");
+  const badge = document.getElementById("match-badge");
+  const main = document.getElementById("match-main");
+  const sub = document.getElementById("match-sub");
+  if (!banner || !badge || !main || !sub) return;
+
+  const otherCar = Number(counts?.otherCarCount ?? 0);
+  const otherSlot = Number(counts?.otherSlotLineCount ?? 0);
+  const departTime = ctx?.departTime || "08:04";
+  const carNo = ctx?.car || ctx?.carNo || 5;
+  const doorNo = ctx?.door || ctx?.doorNo || 3;
+
+  if (otherCar >= 1) {
+    banner.dataset.tier = "1";
+    badge.textContent = "同号車マッチ";
+    main.textContent = `${departTime}発・${carNo}号車：ほか${otherCar}人が乗車中`;
+    sub.textContent = `${doorNo}番ドア付近の目安を表示中（着席保証なし）`;
+  } else if (otherSlot >= 1) {
+    banner.dataset.tier = "2";
+    badge.textContent = "朝帯へ拡大中";
+    main.textContent = `この号車はこれから｜小田急線・朝帯は${otherSlot}人`;
+    sub.textContent = `同便・同号車は集計拡大中（着席保証なし）`;
+  } else {
+    banner.dataset.tier = "3";
+    badge.textContent = "先駆け印籠";
+    main.textContent = "本日の小田急線・一番乗り（開拓者モード）";
+    sub.textContent = "※混雑・車両状況により着席を保証するものではありません";
+  }
+}
+
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwIDHVPx2DnL7IqMLTtb7iHiO5NfUluLscyML3uD10Wj-kQpULKt5a4PVRe7Oq4mQ1h/exec';
+
+function getUserKey() {
+  let k = localStorage.getItem('sekitori_user_key');
+  if (!k) {
+    k = 'u_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('sekitori_user_key', k);
+  }
+  return k;
+}
+
+function getTodayJst() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+}
+
+async function syncCheckinToGas(ctx) {
+  if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return;
+  const payload = {
+    action: 'checkin',
+    date: getTodayJst(),
+    slot: getTimeSlot(ctx.departTime || '08:04'),
+    lineId: ctx.lineId || 'odakyu_odawara',
+    departTime: ctx.departTime || '08:04',
+    carNo: ctx.carNo || 5,
+    doorNo: ctx.doorNo || 3,
+    userKey: getUserKey()
+  };
+  const res = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data.ok && data.counts) {
+    renderMatchBanner(ctx, data.counts);
+  }
+}
+
+async function sendVoteToGas(lineId) {
+  if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return;
+  const res = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'vote', lineId, userKey: getUserKey() })
+  });
+  const data = await res.json();
+  return data.ok ? data.votes : null;
+}
+
+
+  </script>
+</body>
+</html>
