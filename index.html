@@ -430,7 +430,7 @@
     </div>
   </div>
 
-  <!-- 譲り合い合意（4桁コード） -->
+  <!-- 譲り合い合意（自動コード取得・確定） -->
   <div id="handoverModal" class="sheet-backdrop" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-header">
@@ -439,19 +439,19 @@
       </div>
       <div class="card-box">
         <div class="row-between">
-          <strong>① 譲る側：合意コードを発行（有効3分）</strong>
-          <button id="issueCodeBtn" class="pill-btn" type="button">コード発行</button>
+          <strong>① 譲る枠の合意コード（有効3分）</strong>
+          <button id="issueCodeBtn" class="pill-btn" type="button">再発行</button>
         </div>
         <div id="issuedCodeBox" class="code-display">----</div>
-        <div id="issuedCodeMeta" class="field-label">次の駅で降車予定ならコードを発行し、相手と照合してください。</div>
+        <div id="issuedCodeMeta" class="field-label">画面を開いたときに有効コードを自動取得します。</div>
       </div>
       <div class="card-box">
-        <strong>② 着席完了：相手コードを入力して確定</strong>
-        <input id="partnerCodeInput" class="code-input" type="text" maxlength="4" placeholder="4桁コード" />
+        <strong>② 自動セットされたコードで確定</strong>
+        <input id="partnerCodeInput" class="code-input" type="text" maxlength="4" placeholder="自動取得待ち" />
         <button id="confirmHandoverBtn" class="action-btn is-ready" type="button">着席完了を確定（譲る側+15pt）</button>
       </div>
       <div class="notice-box">
-        ※同一コードの再利用や自演防止ガード付き。本番運用時はGAS/サーバー側でペア検証と残高付与を行ってください。
+        ※同一コードの再利用や連続付与ガード付き。GAS側に <code>get_handover_offer</code> / <code>publish_handover_offer</code> を追加すると別端末同士でも自動共有できます。
       </div>
     </div>
   </div>
@@ -586,6 +586,47 @@
       return data.ok ? data.votes : null;
     }
 
+    async function fetchHandoverOfferFromGas(ctx) {
+      if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return null;
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'get_handover_offer',
+            date: getTodayJst(),
+            slot: getTimeSlot(ctx.departTime || '08:04'),
+            lineId: 'odakyu_odawara',
+            carNo: ctx.car || 5,
+            userKey: getUserKey()
+          })
+        });
+        const data = await res.json();
+        return data && data.ok && data.code ? String(data.code).toUpperCase() : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function publishHandoverOfferToGas(ctx, code) {
+      if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return;
+      try {
+        await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'publish_handover_offer',
+            date: getTodayJst(),
+            slot: getTimeSlot(ctx.departTime || '08:04'),
+            lineId: 'odakyu_odawara',
+            carNo: ctx.car || 5,
+            code,
+            userKey: getUserKey()
+          })
+        });
+      } catch (_) {}
+    }
+
     (() => {
       const MASTER = {
         lineLabel: "小田急線・上り（朝通勤版）",
@@ -607,7 +648,7 @@
         ]
       };
 
-      const STORAGE_KEY = "sekitori_inro_mvp_ja_v3";
+      const STORAGE_KEY = "sekitori_inro_mvp_ja_v4";
       const CAST_COST = 10;
       const HANDOVER_REWARD = 15;
       const VOTE_REWARD = 5;
@@ -776,34 +817,59 @@
         }
       });
 
-      // 譲り合い合意コード
-      function renderHandoverModal() {
+      // 譲り合い合意（モーダルを開いた瞬間に自動セット）
+      async function renderHandoverModal() {
         const now = Date.now();
         const box = document.getElementById("issuedCodeBox");
         const meta = document.getElementById("issuedCodeMeta");
-        if (state.handoverCode && now < state.handoverExpiresAt) {
-          const remSec = Math.ceil((state.handoverExpiresAt - now) / 1000);
-          box.textContent = state.handoverCode;
+        const input = document.getElementById("partnerCodeInput");
+
+        let activeCode = (state.handoverCode && now < state.handoverExpiresAt) ? state.handoverCode : null;
+
+        if (!activeCode) {
+          const remoteCode = await fetchHandoverOfferFromGas(state.context);
+          if (remoteCode && !state.usedHandoverCodes.includes(remoteCode)) {
+            activeCode = remoteCode;
+            state.handoverCode = remoteCode;
+            state.handoverExpiresAt = now + 3 * 60 * 1000;
+            saveState();
+          }
+        }
+
+        if (activeCode) {
+          const remSec = Math.ceil((state.handoverExpiresAt - Date.now()) / 1000);
+          box.textContent = activeCode;
           meta.textContent = `有効残り約${remSec}秒（${state.context.car}号車・${state.context.door}番ドア）`;
+          if (!state.usedHandoverCodes.includes(activeCode)) {
+            input.value = activeCode;
+          }
         } else {
           box.textContent = "----";
-          meta.textContent = "次の駅で降車予定ならコードを発行し、相手と照合してください。";
+          meta.textContent = "有効なコードがありません。「再発行」を押すかコードを入力してください。";
         }
       }
 
-      document.getElementById("openHandoverBtn").addEventListener("click", () => { renderHandoverModal(); openModal("handoverModal"); });
-      document.getElementById("issueCodeBtn").addEventListener("click", () => {
-        state.handoverCode = generateCode4();
+      document.getElementById("openHandoverBtn").addEventListener("click", async () => {
+        openModal("handoverModal");
+        await renderHandoverModal();
+      });
+
+      document.getElementById("issueCodeBtn").addEventListener("click", async () => {
+        const code = generateCode4();
+        state.handoverCode = code;
         state.handoverExpiresAt = Date.now() + 3 * 60 * 1000;
         saveState();
-        renderHandoverModal();
-        showToast("3分有効の合意コードを発行しました");
+        document.getElementById("partnerCodeInput").value = code;
+        await publishHandoverOfferToGas(state.context, code);
+        await renderHandoverModal();
+        showToast("3分有効の合意コードを自動セットしました");
       });
 
       document.getElementById("confirmHandoverBtn").addEventListener("click", () => {
-        const code = (document.getElementById("partnerCodeInput").value || "").trim().toUpperCase();
+        const input = document.getElementById("partnerCodeInput");
+        const code = (input.value || state.handoverCode || "").trim().toUpperCase();
         if (code.length !== 4) {
-          showToast("4桁の合意コードを入力してください");
+          showToast("有効な4桁コードがありません。「再発行」を押してください");
           return;
         }
         if (state.usedHandoverCodes.includes(code)) {
@@ -819,7 +885,7 @@
         appendLedger(`譲り合い完了ボーナス（コード ${code}）`, HANDOVER_REWARD);
         saveState();
         setDeltaBadge(HANDOVER_REWARD);
-        document.getElementById("partnerCodeInput").value = "";
+        input.value = "";
         render();
         showToast(`譲り合い完了！ +${HANDOVER_REWARD}pt 補充されました`);
       });
