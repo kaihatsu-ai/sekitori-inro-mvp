@@ -187,18 +187,18 @@
 
     .action-btn {
       width: 100%;
-      min-height: 54px;
-      padding: 13px 16px;
+      min-height: 50px;
+      padding: 12px 16px;
       border: none;
       border-radius: var(--radius-md);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       cursor: pointer;
     }
     .action-btn.is-ready { color: var(--bg-ink); background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 58%, var(--cyan) 145%); }
     .action-btn.is-buy { color: var(--bg-ink); background: linear-gradient(135deg, var(--cyan) 0%, var(--gold-bright) 100%); }
-    .action-btn.is-busy { color: var(--text-muted); background: var(--surface-elevated); border: 1px solid var(--border-subtle); cursor: wait; }
+    .action-btn.is-busy, .action-btn:disabled { color: var(--text-muted); background: var(--surface-elevated); border: 1px solid var(--border-subtle); cursor: not-allowed; opacity: 0.8; }
 
     .footer-card {
       padding: 13px;
@@ -288,6 +288,19 @@
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .code-display { font-size: 26px; font-weight: 900; letter-spacing: 0.24em; color: var(--cyan); text-align: center; padding: 8px; border-radius: var(--radius-sm); background: rgba(56, 232, 255, 0.08); border: 1px dashed rgba(56, 232, 255, 0.5); }
     .code-input { width: 100%; padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-main); font-size: 16px; font-weight: 800; letter-spacing: 0.16em; text-align: center; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+    .status-pill.is-requested { background: rgba(230, 195, 92, 0.2); color: var(--gold-bright); }
+    .status-pill.is-agreed { background: rgba(52, 211, 153, 0.2); color: var(--success); }
 
     .pill-btn, .vote-btn, .buy-btn {
       padding: 8px 13px;
@@ -430,7 +443,7 @@
     </div>
   </div>
 
-  <!-- 譲り合い合意（自動コード取得・確定） -->
+  <!-- 譲り合い合意（リクエスト→承認→確定） -->
   <div id="handoverModal" class="sheet-backdrop" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-header">
@@ -439,19 +452,27 @@
       </div>
       <div class="card-box">
         <div class="row-between">
-          <strong>① 譲る枠の合意コード（有効3分）</strong>
-          <button id="issueCodeBtn" class="pill-btn" type="button">再発行</button>
+          <div>
+            <strong>合意コード（有効3分）</strong>
+            <div id="handoverRoleLabel" class="field-label">状態を確認中…</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <span id="handoverStatusPill" class="status-pill">未取得</span>
+            <button id="issueCodeBtn" class="pill-btn" type="button">新規発行</button>
+          </div>
         </div>
         <div id="issuedCodeBox" class="code-display">----</div>
-        <div id="issuedCodeMeta" class="field-label">画面を開いたときに有効コードを自動取得します。</div>
+        <div id="issuedCodeMeta" class="field-label">別端末・別タブと合意して完了します。</div>
       </div>
+
       <div class="card-box">
-        <strong>② 自動セットされたコードで確定</strong>
-        <input id="partnerCodeInput" class="code-input" type="text" maxlength="4" placeholder="自動取得待ち" />
-        <button id="confirmHandoverBtn" class="action-btn is-ready" type="button">着席完了を確定（譲る側+15pt）</button>
+        <input id="partnerCodeInput" class="code-input" type="text" maxlength="4" placeholder="4桁コード" />
+        <button id="requestAgreeBtn" class="action-btn is-buy" type="button">① 合意リクエストを送る（相手枠）</button>
+        <button id="approveAgreeBtn" class="action-btn is-ready" type="button">② 相手の合意を承認する（自分の枠）</button>
+        <button id="confirmHandoverBtn" class="action-btn is-ready" type="button">③ 着席完了を確定（+15pt）</button>
       </div>
       <div class="notice-box">
-        ※同一コードの再利用や連続付与ガード付き。GAS側に <code>get_handover_offer</code> / <code>publish_handover_offer</code> を追加すると別端末同士でも自動共有できます。
+        ※同一端末（同じ userKey）では合意リクエストできません。通常タブとシークレットタブ／別スマホでお試しください。
       </div>
     </div>
   </div>
@@ -553,9 +574,18 @@
       }
     }
 
+    async function postGas(payload) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
     async function syncCheckinToGas(ctx) {
       if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return null;
-      const payload = {
+      const data = await postGas({
         action: 'checkin',
         date: getTodayJst(),
         slot: getTimeSlot(ctx.departTime || '08:04'),
@@ -564,67 +594,15 @@
         carNo: ctx.carNo || 5,
         doorNo: ctx.doorNo || 3,
         userKey: getUserKey()
-      };
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
       });
-      const data = await res.json();
       if (data.ok && data.counts) renderMatchBanner(ctx, data.counts);
       return data;
     }
 
     async function sendVoteToGas(lineId) {
       if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return null;
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'vote', lineId, userKey: getUserKey() })
-      });
-      const data = await res.json();
+      const data = await postGas({ action: 'vote', lineId, userKey: getUserKey() });
       return data.ok ? data.votes : null;
-    }
-
-    async function fetchHandoverOfferFromGas(ctx) {
-      if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return null;
-      try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'get_handover_offer',
-            date: getTodayJst(),
-            slot: getTimeSlot(ctx.departTime || '08:04'),
-            lineId: 'odakyu_odawara',
-            carNo: ctx.car || 5,
-            userKey: getUserKey()
-          })
-        });
-        const data = await res.json();
-        return data && data.ok && data.code ? String(data.code).toUpperCase() : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    async function publishHandoverOfferToGas(ctx, code) {
-      if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return;
-      try {
-        await fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'publish_handover_offer',
-            date: getTodayJst(),
-            slot: getTimeSlot(ctx.departTime || '08:04'),
-            lineId: 'odakyu_odawara',
-            carNo: ctx.car || 5,
-            code,
-            userKey: getUserKey()
-          })
-        });
-      } catch (_) {}
     }
 
     (() => {
@@ -648,9 +626,8 @@
         ]
       };
 
-      const STORAGE_KEY = "sekitori_inro_mvp_ja_v4";
+      const STORAGE_KEY = "sekitori_inro_mvp_ja_v5";
       const CAST_COST = 10;
-      const HANDOVER_REWARD = 15;
       const VOTE_REWARD = 5;
       const REPORT_REWARD = 3;
       const REPORT_DAILY_LIMIT = 2;
@@ -670,10 +647,6 @@
           voteBonusClaimed: false,
           reportDate: getTodayJst(),
           reportCount: 0,
-          handoverCode: null,
-          handoverExpiresAt: 0,
-          usedHandoverCodes: [],
-          lastHandoverAt: 0,
           routeVotes: Object.fromEntries(MASTER.routes.map((r) => [r.id, r.votes])),
           context: { trainType: "急行", board: "町田", alight: "新宿", car: 5, door: 3, departTime: "08:04" },
           ledger: [{ id: "init-1", reason: "初期登録ボーナス", delta: 120, createdAt: "事前付与" }]
@@ -691,7 +664,6 @@
             ...parsed,
             routeVotes: { ...base.routeVotes, ...(parsed.routeVotes || {}) },
             context: { ...base.context, ...(parsed.context || {}) },
-            usedHandoverCodes: Array.isArray(parsed.usedHandoverCodes) ? parsed.usedHandoverCodes : [],
             ledger: Array.isArray(parsed.ledger) && parsed.ledger.length ? parsed.ledger : base.ledger
           };
         } catch (_) {
@@ -706,6 +678,8 @@
       let state = loadState();
       let draftContext = { ...state.context };
       let isSubmittingCast = false;
+      let isHandoverBusy = false;
+      let handoverOffer = { role: 'none', status: 'none', code: null, expiresAt: 0 };
 
       function syncDailyReportCounter() {
         const today = getTodayJst();
@@ -740,7 +714,7 @@
         el.textContent = msg;
         el.classList.add("is-visible");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("is-visible"), 2400);
+        showToast._t = setTimeout(() => el.classList.remove("is-visible"), 2500);
       }
 
       function render() {
@@ -783,6 +757,7 @@
         backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("is-open"); });
       });
 
+      // 印籠発動
       document.getElementById("activateBtn").addEventListener("click", async () => {
         if (isSubmittingCast) return;
         if (state.points < CAST_COST) {
@@ -817,77 +792,185 @@
         }
       });
 
-      // 譲り合い合意（モーダルを開いた瞬間に自動セット）
-      async function renderHandoverModal() {
-        const now = Date.now();
+      // 譲り合い合意（GAS照合・合意必須）
+      function renderHandoverUi() {
         const box = document.getElementById("issuedCodeBox");
         const meta = document.getElementById("issuedCodeMeta");
+        const roleLabel = document.getElementById("handoverRoleLabel");
+        const pill = document.getElementById("handoverStatusPill");
         const input = document.getElementById("partnerCodeInput");
+        const reqBtn = document.getElementById("requestAgreeBtn");
+        const appBtn = document.getElementById("approveAgreeBtn");
+        const cfmBtn = document.getElementById("confirmHandoverBtn");
 
-        let activeCode = (state.handoverCode && now < state.handoverExpiresAt) ? state.handoverCode : null;
+        const code = handoverOffer.code || "";
+        const status = handoverOffer.status || "none";
+        const role = handoverOffer.role || "none";
 
-        if (!activeCode) {
-          const remoteCode = await fetchHandoverOfferFromGas(state.context);
-          if (remoteCode && !state.usedHandoverCodes.includes(remoteCode)) {
-            activeCode = remoteCode;
-            state.handoverCode = remoteCode;
-            state.handoverExpiresAt = now + 3 * 60 * 1000;
-            saveState();
-          }
+        box.textContent = code || "----";
+        if (code && !input.value) input.value = code;
+
+        pill.className = "status-pill" + (status === "requested" ? " is-requested" : (status === "agreed" ? " is-agreed" : ""));
+        pill.textContent =
+          status === "open" ? "募集中" :
+          status === "requested" ? "承認待ち" :
+          status === "agreed" ? "合意済み" : "未取得";
+
+        roleLabel.textContent =
+          role === "publisher" ? "あなたの譲る枠" :
+          role === "seeker" ? "相手の譲る枠（または申請中）" : "有効な枠なし";
+
+        if (code && handoverOffer.expiresAt) {
+          const remSec = Math.max(0, Math.ceil((handoverOffer.expiresAt - Date.now()) / 1000));
+          meta.textContent = `有効残り約${remSec}秒（${state.context.car}号車・${state.context.door}番ドア）`;
+        } else {
+          meta.textContent = "「新規発行」で枠を出すか、別端末で発行された枠を確認してください。";
         }
 
-        if (activeCode) {
-          const remSec = Math.ceil((state.handoverExpiresAt - Date.now()) / 1000);
-          box.textContent = activeCode;
-          meta.textContent = `有効残り約${remSec}秒（${state.context.car}号車・${state.context.door}番ドア）`;
-          if (!state.usedHandoverCodes.includes(activeCode)) {
-            input.value = activeCode;
+        reqBtn.disabled = isHandoverBusy || !code || role === "publisher" || status !== "open";
+        appBtn.disabled = isHandoverBusy || !code || role !== "publisher" || status !== "requested";
+        cfmBtn.disabled = isHandoverBusy || !code || status !== "agreed";
+      }
+
+      async function refreshHandoverFromGas() {
+        isHandoverBusy = true;
+        renderHandoverUi();
+        try {
+          const data = await postGas({
+            action: 'get_handover_offer',
+            date: getTodayJst(),
+            slot: getTimeSlot(state.context.departTime || '08:04'),
+            lineId: 'odakyu_odawara',
+            carNo: state.context.car,
+            userKey: getUserKey()
+          });
+          if (data && data.ok) {
+            handoverOffer = {
+              role: data.role || 'none',
+              status: data.status || 'none',
+              code: data.code || null,
+              expiresAt: Number(data.expiresAt || 0)
+            };
+            if (data.code) document.getElementById("partnerCodeInput").value = data.code;
           }
-        } else {
-          box.textContent = "----";
-          meta.textContent = "有効なコードがありません。「再発行」を押すかコードを入力してください。";
+        } catch (_) {
+          showToast("合意状態の取得に失敗しました");
+        } finally {
+          isHandoverBusy = false;
+          renderHandoverUi();
         }
       }
 
       document.getElementById("openHandoverBtn").addEventListener("click", async () => {
         openModal("handoverModal");
-        await renderHandoverModal();
+        await refreshHandoverFromGas();
       });
 
       document.getElementById("issueCodeBtn").addEventListener("click", async () => {
+        if (isHandoverBusy) return;
         const code = generateCode4();
-        state.handoverCode = code;
-        state.handoverExpiresAt = Date.now() + 3 * 60 * 1000;
-        saveState();
-        document.getElementById("partnerCodeInput").value = code;
-        await publishHandoverOfferToGas(state.context, code);
-        await renderHandoverModal();
-        showToast("3分有効の合意コードを自動セットしました");
+        isHandoverBusy = true;
+        renderHandoverUi();
+        try {
+          const data = await postGas({
+            action: 'publish_handover_offer',
+            date: getTodayJst(),
+            slot: getTimeSlot(state.context.departTime || '08:04'),
+            lineId: 'odakyu_odawara',
+            carNo: state.context.car,
+            code,
+            userKey: getUserKey()
+          });
+          if (data && data.ok) {
+            handoverOffer = { role: 'publisher', status: 'open', code, expiresAt: Number(data.expiresAt || 0) };
+            document.getElementById("partnerCodeInput").value = code;
+            showToast("3分有効の合意コードを発行しました");
+          } else {
+            showToast("コード発行に失敗しました");
+          }
+        } catch (_) {
+          showToast("通信に失敗しました");
+        } finally {
+          isHandoverBusy = false;
+          renderHandoverUi();
+        }
       });
 
-      document.getElementById("confirmHandoverBtn").addEventListener("click", () => {
-        const input = document.getElementById("partnerCodeInput");
-        const code = (input.value || state.handoverCode || "").trim().toUpperCase();
-        if (code.length !== 4) {
-          showToast("有効な4桁コードがありません。「再発行」を押してください");
-          return;
+      document.getElementById("requestAgreeBtn").addEventListener("click", async () => {
+        const code = (document.getElementById("partnerCodeInput").value || handoverOffer.code || "").trim().toUpperCase();
+        if (code.length !== 4 || isHandoverBusy) return;
+        isHandoverBusy = true;
+        renderHandoverUi();
+        try {
+          const data = await postGas({ action: 'request_handover_agree', code, userKey: getUserKey() });
+          if (data && data.ok) {
+            handoverOffer.status = 'requested';
+            showToast("合意リクエストを送りました。相手の承認待ちです");
+          } else {
+            const msg =
+              data?.error === 'self_agree_not_allowed' ? "自分の枠には合意できません（別端末でお試しください）" :
+              data?.error === 'expired' ? "コードの有効期限が切れています" :
+              "合意リクエストを送れませんでした";
+            showToast(msg);
+          }
+        } catch (_) {
+          showToast("通信に失敗しました");
+        } finally {
+          isHandoverBusy = false;
+          renderHandoverUi();
         }
-        if (state.usedHandoverCodes.includes(code)) {
-          showToast("このコードはすでに使用済みです");
-          return;
+      });
+
+      document.getElementById("approveAgreeBtn").addEventListener("click", async () => {
+        const code = (document.getElementById("partnerCodeInput").value || handoverOffer.code || "").trim().toUpperCase();
+        if (code.length !== 4 || isHandoverBusy) return;
+        isHandoverBusy = true;
+        renderHandoverUi();
+        try {
+          const data = await postGas({ action: 'approve_handover_agree', code, userKey: getUserKey() });
+          if (data && data.ok) {
+            handoverOffer.status = 'agreed';
+            showToast("合意を承認しました！着席完了を確定できます");
+          } else {
+            showToast(data?.error === 'no_requester' ? "まだ相手からのリクエストがありません" : "承認に失敗しました");
+          }
+        } catch (_) {
+          showToast("通信に失敗しました");
+        } finally {
+          isHandoverBusy = false;
+          renderHandoverUi();
         }
-        if (Date.now() - (state.lastHandoverAt || 0) < 60 * 1000) {
-          showToast("連続付与のクールダウン中です（1分後に再試行）");
-          return;
+      });
+
+      document.getElementById("confirmHandoverBtn").addEventListener("click", async () => {
+        const code = (document.getElementById("partnerCodeInput").value || handoverOffer.code || "").trim().toUpperCase();
+        if (code.length !== 4 || isHandoverBusy) return;
+        isHandoverBusy = true;
+        renderHandoverUi();
+        try {
+          const data = await postGas({ action: 'claim_handover', code, userKey: getUserKey() });
+          if (data && data.ok) {
+            const reward = Number(data.reward || 15);
+            appendLedger(`譲り合い完了ボーナス（合意済 ${code}）`, reward);
+            saveState();
+            setDeltaBadge(reward);
+            handoverOffer = { role: 'none', status: 'claimed', code: null, expiresAt: 0 };
+            document.getElementById("partnerCodeInput").value = "";
+            render();
+            showToast(`合意完了！ +${reward}pt 補充されました`);
+          } else {
+            const msg =
+              data?.error === 'not_agreed_yet' ? "双方の合意が完了していません" :
+              data?.error === 'already_claimed' ? "すでに確定済みです" :
+              "確定できませんでした";
+            showToast(msg);
+          }
+        } catch (_) {
+          showToast("通信に失敗しました");
+        } finally {
+          isHandoverBusy = false;
+          renderHandoverUi();
         }
-        state.usedHandoverCodes = [...state.usedHandoverCodes.slice(-29), code];
-        state.lastHandoverAt = Date.now();
-        appendLedger(`譲り合い完了ボーナス（コード ${code}）`, HANDOVER_REWARD);
-        saveState();
-        setDeltaBadge(HANDOVER_REWARD);
-        input.value = "";
-        render();
-        showToast(`譲り合い完了！ +${HANDOVER_REWARD}pt 補充されました`);
       });
 
       // 混雑共有（1日2回まで +3pt）
