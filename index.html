@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>席取印籠（小田急・朝通勤版）</title>
   <style>
-    /* ==========================================================================
-       デザイン変数：江戸×通勤（藍・墨・金・シアン）の片手操作向けテーマ
-       ========================================================================== */
     :root {
       --bg-ink: #080c14;
       --bg-indigo: #0e1a2e;
@@ -48,7 +45,6 @@
       overflow-x: hidden;
     }
 
-    /* 縦長スマホ表示想定（最大幅430px前後） */
     .app-shell {
       width: 100%;
       max-width: 430px;
@@ -56,10 +52,9 @@
       padding: 14px 16px 24px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
 
-    /* 1. ヘッダー */
     .header {
       display: flex;
       align-items: center;
@@ -72,19 +67,8 @@
       backdrop-filter: blur(8px);
     }
 
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      color: var(--gold-bright);
-      line-height: 1.25;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.06em; color: var(--gold-bright); line-height: 1.25; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
     .status-badge {
       flex-shrink: 0;
@@ -104,11 +88,10 @@
       box-shadow: 0 0 14px rgba(56, 232, 255, 0.35);
     }
 
-    /* 2. 乗車コンテキスト帯 */
     .context-bar {
       width: 100%;
       text-align: left;
-      padding: 12px 14px;
+      padding: 11px 14px;
       background: var(--surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
@@ -118,66 +101,24 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      transition: border-color 0.2s ease, transform 0.12s ease;
     }
 
-    .context-bar:hover, .context-bar:focus-visible {
-      border-color: var(--gold);
-      outline: none;
-    }
+    .context-route { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .context-meta { font-size: 12px; color: var(--gold); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
+    .context-action { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--cyan); background: var(--cyan-soft); padding: 6px 10px; border-radius: var(--radius-sm); }
 
-    .context-bar:active {
-      transform: scale(0.99);
-    }
-
-    .context-main {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .context-route {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .context-meta {
-      font-size: 12px;
-      color: var(--gold);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .context-action {
-      flex-shrink: 0;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--cyan);
-      background: var(--cyan-soft);
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-    }
-
-    /* 3. 中央の印籠エリア */
     .inro-stage {
       flex: 1;
-      min-height: 280px;
-      padding: 20px 16px;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(230, 195, 92, 0.12), transparent 64%),
-        var(--surface);
+      min-height: 240px;
+      padding: 18px 16px;
+      background: radial-gradient(circle at 50% 45%, rgba(230, 195, 92, 0.12), transparent 64%), var(--surface);
       border: 1px solid var(--border-gold);
       border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       position: relative;
       overflow: hidden;
       transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
@@ -186,70 +127,29 @@
     .inro-stage.is-lit {
       border-color: rgba(56, 232, 255, 0.78);
       box-shadow: var(--glow-lit);
-      background:
-        radial-gradient(circle at 50% 42%, rgba(56, 232, 255, 0.24), rgba(230, 195, 92, 0.15) 48%, var(--surface) 78%);
+      background: radial-gradient(circle at 50% 42%, rgba(56, 232, 255, 0.24), rgba(230, 195, 92, 0.15) 48%, var(--surface) 78%);
     }
 
     .aura-ring {
       position: absolute;
-      width: 210px;
-      height: 210px;
+      width: 196px;
+      height: 196px;
       border-radius: 50%;
       border: 1.5px solid rgba(230, 195, 92, 0.35);
       pointer-events: none;
       opacity: 0;
     }
 
-    .inro-stage.is-lit .aura-ring {
-      opacity: 1;
-      animation: auraPulse 2.6s ease-in-out infinite;
-    }
+    .inro-stage.is-lit .aura-ring { opacity: 1; animation: auraPulse 2.6s ease-in-out infinite; }
 
     @keyframes auraPulse {
-      0%, 100% {
-        transform: scale(0.92);
-        opacity: 0.45;
-        border-color: rgba(230, 195, 92, 0.65);
-      }
-      50% {
-        transform: scale(1.18);
-        opacity: 1;
-        border-color: rgba(56, 232, 255, 0.9);
-      }
+      0%, 100% { transform: scale(0.92); opacity: 0.45; border-color: rgba(230, 195, 92, 0.65); }
+      50% { transform: scale(1.18); opacity: 1; border-color: rgba(56, 232, 255, 0.9); }
     }
 
-    .inro-svg {
-      width: 170px;
-      height: 170px;
-      position: relative;
-      z-index: 1;
-      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
-    }
-
-    .inro-stage.is-lit .inro-svg {
-      transform: translateY(-4px) scale(1.04);
-      filter:
-        drop-shadow(0 0 18px rgba(255, 232, 158, 0.72))
-        drop-shadow(0 0 34px rgba(56, 232, 255, 0.55));
-    }
-
-    .inro-caption {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .inro-headline {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: var(--gold-bright);
-    }
+    .inro-svg { width: 156px; height: 156px; position: relative; z-index: 1; }
+    .inro-caption { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .inro-headline { font-size: 16px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold-bright); }
 
     .serial-pill {
       display: inline-flex;
@@ -264,109 +164,62 @@
       color: var(--cyan);
       font-variant-numeric: tabular-nums;
     }
+    .serial-pill.is-idle { border-color: var(--border-subtle); color: var(--text-muted); font-weight: 500; }
 
-    .serial-pill.is-idle {
-      border-color: var(--border-subtle);
-      color: var(--text-muted);
-      font-weight: 500;
+    .match-banner {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
     }
+    .match-badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #334155; color: #fff; }
+    .match-main { font-size: 13px; font-weight: 800; }
+    .match-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .match-banner[data-tier="1"] { background: rgba(230, 195, 92, 0.14); border-color: var(--gold); }
+    .match-banner[data-tier="1"] .match-badge { background: #b47b00; }
+    .match-banner[data-tier="2"] { background: rgba(56, 232, 255, 0.12); border-color: var(--cyan); }
+    .match-banner[data-tier="2"] .match-badge { background: #155e75; }
+    .match-banner[data-tier="3"] { background: rgba(52, 211, 153, 0.12); border-color: var(--success); }
+    .match-banner[data-tier="3"] .match-badge { background: #065f46; }
 
-    /* 4. 下部アクションボタン */
     .action-btn {
       width: 100%;
-      min-height: 56px;
-      padding: 14px 18px;
+      min-height: 54px;
+      padding: 13px 16px;
       border: none;
       border-radius: var(--radius-md);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.2s ease, opacity 0.2s ease;
     }
+    .action-btn.is-ready { color: var(--bg-ink); background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 58%, var(--cyan) 145%); }
+    .action-btn.is-buy { color: var(--bg-ink); background: linear-gradient(135deg, var(--cyan) 0%, var(--gold-bright) 100%); }
+    .action-btn.is-busy { color: var(--text-muted); background: var(--surface-elevated); border: 1px solid var(--border-subtle); cursor: wait; }
 
-    .action-btn.is-ready {
-      color: var(--bg-ink);
-      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 58%, var(--cyan) 145%);
-      box-shadow: 0 8px 24px rgba(230, 195, 92, 0.34);
-    }
-
-    .action-btn.is-ready:hover {
-      filter: brightness(1.06);
-    }
-
-    .action-btn.is-ready:active {
-      transform: scale(0.98);
-    }
-
-    .action-btn.is-buy {
-      color: var(--bg-ink);
-      background: linear-gradient(135deg, var(--cyan) 0%, var(--gold-bright) 100%);
-      box-shadow: 0 8px 24px rgba(56, 232, 255, 0.28);
-    }
-
-    .action-btn.is-busy {
-      color: var(--text-muted);
-      background: var(--surface-elevated);
-      border: 1px solid var(--border-subtle);
-      cursor: wait;
-      opacity: 0.85;
-    }
-
-    /* 5. 最下部カード */
     .footer-card {
-      padding: 14px;
+      padding: 13px;
       background: rgba(18, 32, 55, 0.94);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
-    .points-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .points-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .points-label { font-size: 12px; color: var(--text-muted); }
+    .points-right { display: flex; align-items: baseline; gap: 8px; }
+    .points-value { font-size: 20px; font-weight: 900; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+    .points-delta { font-size: 12px; font-weight: 800; color: var(--success); }
+    .points-delta.is-minus { color: var(--danger); }
 
-    .points-label {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .points-right {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .points-value {
-      font-size: 21px;
-      font-weight: 900;
-      color: var(--gold-bright);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .points-delta {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--success);
-    }
-
-    .points-delta.is-minus {
-      color: var(--danger);
-    }
-
-    .sub-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 7px;
-    }
-
+    .sub-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     .ghost-btn {
-      padding: 11px 8px;
+      padding: 10px 8px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-ink);
@@ -376,50 +229,13 @@
       cursor: pointer;
       text-align: center;
     }
+    .ghost-btn.is-accent { border-color: var(--border-gold); background: var(--gold-soft); color: var(--gold-bright); }
+    .ghost-btn.is-cyan { border-color: rgba(56, 232, 255, 0.45); background: var(--cyan-soft); color: var(--cyan); }
+    .ghost-btn.is-green { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.14); color: var(--success); }
 
-    .ghost-btn.is-accent {
-      border-color: var(--border-gold);
-      background: var(--gold-soft);
-      color: var(--gold-bright);
-    }
+    .disclaimer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-muted); }
+    .reset-btn { background: transparent; border: 1px solid rgba(255, 255, 255, 0.16); color: var(--text-muted); border-radius: 6px; padding: 3px 8px; font-size: 10px; cursor: pointer; }
 
-    .ghost-btn.is-cyan {
-      border-color: rgba(56, 232, 255, 0.45);
-      background: var(--cyan-soft);
-      color: var(--cyan);
-    }
-
-    .ghost-btn:active {
-      transform: scale(0.99);
-    }
-
-    .disclaimer-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .reset-btn {
-      flex-shrink: 0;
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--text-muted);
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 10px;
-      cursor: pointer;
-    }
-
-    .reset-btn:hover {
-      color: var(--text-main);
-      border-color: var(--gold);
-    }
-
-    /* モーダル / ボトムシート */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -431,10 +247,7 @@
       z-index: 40;
       padding: 12px;
     }
-
-    .sheet-backdrop.is-open {
-      display: flex;
-    }
+    .sheet-backdrop.is-open { display: flex; }
 
     .sheet {
       width: 100%;
@@ -447,80 +260,21 @@
       padding: 18px 16px 22px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; }
+    .sheet-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--gold-bright); }
+    .close-btn { background: rgba(255, 255, 255, 0.09); border: none; color: var(--text-main); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .sheet-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .chip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .chip-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .chip-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .chip { padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-ink); color: var(--text-main); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+    .chip.is-selected { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-bright); }
 
-    .sheet-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .close-btn {
-      background: rgba(255, 255, 255, 0.09);
-      border: none;
-      color: var(--text-main);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .chip-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
-
-    .chip-grid.cols-4 {
-      grid-template-columns: repeat(4, 1fr);
-    }
-
-    .chip-grid.cols-5 {
-      grid-template-columns: repeat(5, 1fr);
-    }
-
-    .chip {
-      padding: 10px 6px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-ink);
-      color: var(--text-main);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .chip.is-selected {
-      border-color: var(--gold);
-      background: var(--gold-soft);
-      color: var(--gold-bright);
-    }
-
-    /* 路線投票・課金パックリスト */
-    .route-card, .pack-card {
+    .card-box, .route-card, .pack-card, .ledger-item {
       padding: 12px;
       border-radius: var(--radius-sm);
       background: var(--bg-ink);
@@ -529,32 +283,14 @@
       flex-direction: column;
       gap: 8px;
     }
+    .ledger-item { flex-direction: row; align-items: center; justify-content: space-between; }
+    .pack-card.is-popular { border-color: var(--gold); background: rgba(230, 195, 92, 0.08); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .code-display { font-size: 26px; font-weight: 900; letter-spacing: 0.24em; color: var(--cyan); text-align: center; padding: 8px; border-radius: var(--radius-sm); background: rgba(56, 232, 255, 0.08); border: 1px dashed rgba(56, 232, 255, 0.5); }
+    .code-input { width: 100%; padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-main); font-size: 16px; font-weight: 800; letter-spacing: 0.16em; text-align: center; }
 
-    .pack-card.is-popular {
-      border-color: var(--gold);
-      background: rgba(230, 195, 92, 0.08);
-    }
-
-    .route-top, .pack-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .route-name, .pack-name {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .route-sub, .pack-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .vote-btn, .buy-btn {
-      padding: 8px 14px;
+    .pill-btn, .vote-btn, .buy-btn {
+      padding: 8px 13px;
       border-radius: 999px;
       border: 1px solid var(--gold);
       background: var(--gold-soft);
@@ -562,77 +298,20 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      flex-shrink: 0;
       text-decoration: none;
-    }
-
-    .vote-btn.is-voted {
-      background: var(--cyan-soft);
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold), var(--cyan));
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    /* ポイント履歴リスト */
-    .ledger-item {
-      padding: 11px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-ink);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .ledger-reason {
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .ledger-time {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .ledger-delta {
-      font-size: 14px;
-      font-weight: 900;
-      color: var(--success);
-      font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
+    .vote-btn.is-voted { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--cyan)); border-radius: 999px; }
 
-    .ledger-delta.is-minus {
-      color: var(--danger);
-    }
+    .ledger-reason { font-size: 13px; font-weight: 700; }
+    .ledger-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .ledger-delta { font-size: 14px; font-weight: 900; color: var(--success); font-variant-numeric: tabular-nums; }
+    .ledger-delta.is-minus { color: var(--danger); }
 
-    .notice-box {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(56, 232, 255, 0.08);
-      border: 1px solid rgba(56, 232, 255, 0.28);
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
+    .notice-box { padding: 10px 12px; border-radius: var(--radius-sm); background: rgba(56, 232, 255, 0.08); border: 1px solid rgba(56, 232, 255, 0.28); font-size: 11px; color: var(--text-muted); line-height: 1.5; }
 
-    /* トースト通知 */
     .toast {
       position: fixed;
       top: 14px;
@@ -651,45 +330,13 @@
       z-index: 60;
       white-space: nowrap;
     }
-
-    .toast.is-visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .match-banner {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      background: var(--surface);
-    }
-    .match-badge {
-      flex: none;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      background: #334155;
-      color: #fff;
-    }
-    .match-main { font-size: 13px; font-weight: 800; }
-    .match-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-    .match-banner[data-tier="1"] { background: rgba(230, 195, 92, 0.14); border-color: var(--gold); }
-    .match-banner[data-tier="1"] .match-badge { background: #b47b00; }
-    .match-banner[data-tier="2"] { background: rgba(56, 232, 255, 0.12); border-color: var(--cyan); }
-    .match-banner[data-tier="2"] .match-badge { background: #155e75; }
-    .match-banner[data-tier="3"] { background: rgba(52, 211, 153, 0.12); border-color: var(--success); }
-    .match-banner[data-tier="3"] .match-badge { background: #065f46; }
+    .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <main class="app-shell">
-    <!-- 1. ヘッダー -->
     <header class="header">
       <div>
         <div class="brand-title">席取印籠</div>
@@ -698,24 +345,19 @@
       <div id="statusBadge" class="status-badge">待機中</div>
     </header>
 
-    <!-- 2. 乗車コンテキスト帯 -->
-    <button id="contextBar" class="context-bar" type="button" aria-label="乗車条件を変更">
-      <div class="context-main">
+    <button id="contextBar" class="context-bar" type="button">
+      <div>
         <div id="contextRoute" class="context-route">急行｜町田 → 新宿</div>
         <div id="contextMeta" class="context-meta">
-          <span>5号車</span>
-          <span>3番ドア</span>
-          <span>朝8時台想定</span>
+          <span>5号車</span><span>3番ドア</span><span>朝8時台想定</span>
         </div>
       </div>
       <span class="context-action">変更</span>
     </button>
 
-    <!-- 3. 中央の印籠エリア -->
-    <section id="inroStage" class="inro-stage" aria-label="印籠表示エリア">
+    <section id="inroStage" class="inro-stage">
       <div class="aura-ring" aria-hidden="true"></div>
-
-      <svg id="inroSvg" class="inro-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg class="inro-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="goldGrad" x1="35" y1="20" x2="165" y2="180" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#FFF0B8" />
@@ -731,7 +373,6 @@
         <path d="M100 84 L124 112 L100 140 L76 112 Z" stroke="#E6C35C" stroke-width="2.5" fill="rgba(230,195,92,0.12)" />
         <text x="100" y="120" text-anchor="middle" fill="#FFE89E" font-size="22" font-weight="900" font-family="serif">席</text>
       </svg>
-
       <div class="inro-caption">
         <div id="inroHeadline" class="inro-headline">印籠は閉じています</div>
         <div id="serialPill" class="serial-pill is-idle">1回につき10pt消費して発動します</div>
@@ -740,21 +381,19 @@
 
     <div id="match-banner" class="match-banner" data-tier="3" role="status" aria-live="polite">
       <span id="match-badge" class="match-badge">先駆け印籠</span>
-      <div class="match-texts">
+      <div>
         <div id="match-main" class="match-main">本日の小田急線・一番乗り（開拓者モード）</div>
         <div id="match-sub" class="match-sub">※混雑・車両状況により着席を保証するものではありません</div>
       </div>
     </div>
 
-    <!-- 4. 下部アクションボタン -->
     <button id="activateBtn" class="action-btn is-ready" type="button">
       印籠をかざす（-10pt）
     </button>
 
-    <!-- 5. 最下部カード -->
     <footer class="footer-card">
       <div class="points-row">
-        <span class="points-label">保有ポイント（発動回数：<span id="castCountValue">0</span>回）</span>
+        <span class="points-label">保有ポイント（発動：<span id="castCountValue">0</span>回）</span>
         <div class="points-right">
           <span id="pointsValue" class="points-value">保有：120pt</span>
           <span id="pointsDelta" class="points-delta" hidden>-10pt</span>
@@ -762,104 +401,108 @@
       </div>
 
       <div class="sub-actions">
-        <button id="openBuyBtn" class="ghost-btn is-cyan" type="button">ポイント購入</button>
-        <button id="openLedgerBtn" class="ghost-btn" type="button">ポイント履歴</button>
-        <button id="openVoteBtn" class="ghost-btn is-accent" type="button">
-          <span id="voteBtnText">路線投票</span>
-        </button>
+        <button id="openHandoverBtn" class="ghost-btn is-green" type="button">譲り合い（+15pt）</button>
+        <button id="openReportBtn" class="ghost-btn is-cyan" type="button">混雑共有（+3pt）</button>
+        <button id="openBuyBtn" class="ghost-btn is-accent" type="button">ポイント購入</button>
+        <button id="openLedgerBtn" class="ghost-btn" type="button">履歴・投票</button>
       </div>
 
       <div class="disclaimer-row">
-        <span>※混雑・車両状況により着席を保証するものではありません</span>
-        <button id="nextDayResetBtn" class="reset-btn" type="button" title="検証用に発動状態とカウントをリセット">状態リセット</button>
+        <span>※着席保証なし・双方が安全に合意のうえご利用ください</span>
+        <button id="nextDayResetBtn" class="reset-btn" type="button">状態リセット</button>
       </div>
     </footer>
   </main>
 
-  <!-- 乗車条件変更モーダル -->
-  <div id="contextModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="contextModalTitle">
+  <!-- 乗車条件変更 -->
+  <div id="contextModal" class="sheet-backdrop" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-header">
-        <h2 id="contextModalTitle" class="sheet-title">乗車条件を変更</h2>
+        <h2 class="sheet-title">乗車条件を変更</h2>
         <button type="button" class="close-btn" data-close="contextModal">閉じる</button>
       </div>
-
-      <div class="field-group">
-        <div class="field-label">種別</div>
-        <div id="typeChips" class="chip-grid"></div>
-      </div>
-
-      <div class="field-group">
-        <div class="field-label">乗車駅</div>
-        <div id="boardChips" class="chip-grid cols-4"></div>
-      </div>
-
-      <div class="field-group">
-        <div class="field-label">降車駅</div>
-        <div id="alightChips" class="chip-grid cols-4"></div>
-      </div>
-
-      <div class="field-group">
-        <div class="field-label">号車（1〜10号車）</div>
-        <div id="carChips" class="chip-grid cols-5"></div>
-      </div>
-
-      <div class="field-group">
-        <div class="field-label">ドア位置（1〜4番ドア）</div>
-        <div id="doorChips" class="chip-grid cols-4"></div>
-      </div>
-
+      <div class="field-group"><div class="field-label">種別</div><div id="typeChips" class="chip-grid"></div></div>
+      <div class="field-group"><div class="field-label">乗車駅</div><div id="boardChips" class="chip-grid cols-4"></div></div>
+      <div class="field-group"><div class="field-label">降車駅</div><div id="alightChips" class="chip-grid cols-4"></div></div>
+      <div class="field-group"><div class="field-label">号車</div><div id="carChips" class="chip-grid cols-5"></div></div>
+      <div class="field-group"><div class="field-label">ドア位置</div><div id="doorChips" class="chip-grid cols-4"></div></div>
       <button id="saveContextBtn" class="action-btn is-ready" type="button">この条件で保存</button>
     </div>
   </div>
 
-  <!-- ポイント購入（Web決済導線）モーダル -->
-  <div id="buyModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="buyModalTitle">
+  <!-- 譲り合い合意（4桁コード） -->
+  <div id="handoverModal" class="sheet-backdrop" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-header">
-        <h2 id="buyModalTitle" class="sheet-title">ポイントを購入する</h2>
+        <h2 class="sheet-title">席の譲り合い合意（+15pt）</h2>
+        <button type="button" class="close-btn" data-close="handoverModal">閉じる</button>
+      </div>
+      <div class="card-box">
+        <div class="row-between">
+          <strong>① 譲る側：合意コードを発行（有効3分）</strong>
+          <button id="issueCodeBtn" class="pill-btn" type="button">コード発行</button>
+        </div>
+        <div id="issuedCodeBox" class="code-display">----</div>
+        <div id="issuedCodeMeta" class="field-label">次の駅で降車予定ならコードを発行し、相手と照合してください。</div>
+      </div>
+      <div class="card-box">
+        <strong>② 着席完了：相手コードを入力して確定</strong>
+        <input id="partnerCodeInput" class="code-input" type="text" maxlength="4" placeholder="4桁コード" />
+        <button id="confirmHandoverBtn" class="action-btn is-ready" type="button">着席完了を確定（譲る側+15pt）</button>
+      </div>
+      <div class="notice-box">
+        ※同一コードの再利用や自演防止ガード付き。本番運用時はGAS/サーバー側でペア検証と残高付与を行ってください。
+      </div>
+    </div>
+  </div>
+
+  <!-- 混雑・ドア共有（1日2回まで +3pt） -->
+  <div id="reportModal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title">混雑・ドア状況の共有（+3pt）</h2>
+        <button type="button" class="close-btn" data-close="reportModal">閉じる</button>
+      </div>
+      <div class="field-label">本日の共有回数：<strong id="reportCountLabel">0 / 2回</strong></div>
+      <div class="chip-grid">
+        <button type="button" class="chip report-choice" data-status="空席あり">空席あり</button>
+        <button type="button" class="chip report-choice" data-status="ドア付近混雑">ドア付近混雑</button>
+        <button type="button" class="chip report-choice" data-status="降車予定あり">降車予定あり</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ポイント購入 -->
+  <div id="buyModal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title">ポイントを購入する</h2>
         <button type="button" class="close-btn" data-close="buyModal">閉じる</button>
       </div>
       <div class="field-label">現在の残高：<strong id="buyModalBalance">120pt</strong>（印籠1回＝10pt消費）</div>
       <div id="packList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div class="notice-box">
-        ※Web決済（Stripe Payment Link等）で売上を受け取る想定です。本番運用時は決済完了Webhook／GAS側で残高を検証・加算し、改ざんを防止してください。
+        ※Web決済（Stripe Payment Link等）で売上を受け取る想定です。本番運用時はWebhook／GAS側で残高を検証・加算してください。
       </div>
     </div>
   </div>
 
-  <!-- 路線解禁投票シート -->
-  <div id="voteModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="voteModalTitle">
+  <!-- 履歴・投票 -->
+  <div id="ledgerModal" class="sheet-backdrop" role="dialog" aria-modal="true">
     <div class="sheet">
       <div class="sheet-header">
-        <h2 id="voteModalTitle" class="sheet-title">次の路線に投票する</h2>
-        <button type="button" class="close-btn" data-close="voteModal">閉じる</button>
-      </div>
-      <div class="field-label">1路線1票で投票できます。解禁候補ライン（50票）に達した路線から順次マスタ追加します。</div>
-      <div id="voteList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-
-  <!-- ポイント履歴シート -->
-  <div id="ledgerModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="ledgerModalTitle">
-    <div class="sheet">
-      <div class="sheet-header">
-        <h2 id="ledgerModalTitle" class="sheet-title">ポイント台帳（履歴）</h2>
+        <h2 class="sheet-title">次の路線に投票（初回+5pt）</h2>
         <button type="button" class="close-btn" data-close="ledgerModal">閉じる</button>
       </div>
+      <div id="voteList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <h3 class="sheet-title" style="font-size:14px;margin-top:6px;">ポイント台帳（履歴）</h3>
       <div id="ledgerList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
 
   <script>
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbwIDHVPx2DnL7IqMLTtb7iHiO5NfUluLscyML3uD10Wj-kQpULKt5a4PVRe7Oq4mQ1h/exec';
-
-    // Web決済（Stripe Payment Link等）のURLをここに設定（未設定時は検証用加算ボタンを表示）
-    const PAYMENT_LINKS = {
-      pack_100: "",
-      pack_350: "",
-      pack_800: ""
-    };
+    const PAYMENT_LINKS = { pack_100: "", pack_350: "", pack_800: "" };
 
     function getUserKey() {
       let k = localStorage.getItem('sekitori_user_key');
@@ -896,12 +539,12 @@
         banner.dataset.tier = "1";
         badge.textContent = "同号車マッチ";
         main.textContent = `${departTime}発・${carNo}号車：ほか${otherCar}人が乗車中`;
-        sub.textContent = `${doorNo}番ドア付近の目安を表示中（着席保証なし）`;
+        sub.textContent = `${doorNo}番ドア付近で譲り合いコード照合が可能`;
       } else if (otherSlot >= 1) {
         banner.dataset.tier = "2";
         badge.textContent = "朝帯へ拡大中";
         main.textContent = `この号車はこれから｜小田急線・朝帯は${otherSlot}人`;
-        sub.textContent = `同便・同号車は集計拡大中（着席保証なし）`;
+        sub.textContent = "同便・同号車は集計拡大中（着席保証なし）";
       } else {
         banner.dataset.tier = "3";
         badge.textContent = "先駆け印籠";
@@ -928,9 +571,7 @@
         body: JSON.stringify(payload)
       });
       const data = await res.json();
-      if (data.ok && data.counts) {
-        renderMatchBanner(ctx, data.counts);
-      }
+      if (data.ok && data.counts) renderMatchBanner(ctx, data.counts);
       return data;
     }
 
@@ -966,17 +607,16 @@
         ]
       };
 
-      const STORAGE_KEY = "sekitori_inro_mvp_ja_v2";
+      const STORAGE_KEY = "sekitori_inro_mvp_ja_v3";
       const CAST_COST = 10;
+      const HANDOVER_REWARD = 15;
       const VOTE_REWARD = 5;
+      const REPORT_REWARD = 3;
+      const REPORT_DAILY_LIMIT = 2;
 
       function nowLabel() {
         const d = new Date();
-        const m = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        const hh = String(d.getHours()).padStart(2, "0");
-        const mm = String(d.getMinutes()).padStart(2, "0");
-        return `${m}/${day} ${hh}:${mm}`;
+        return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
       }
 
       function defaultState() {
@@ -987,18 +627,15 @@
           serialBase: null,
           votedRouteId: null,
           voteBonusClaimed: false,
+          reportDate: getTodayJst(),
+          reportCount: 0,
+          handoverCode: null,
+          handoverExpiresAt: 0,
+          usedHandoverCodes: [],
+          lastHandoverAt: 0,
           routeVotes: Object.fromEntries(MASTER.routes.map((r) => [r.id, r.votes])),
-          context: {
-            trainType: "急行",
-            board: "町田",
-            alight: "新宿",
-            car: 5,
-            door: 3,
-            departTime: "08:04"
-          },
-          ledger: [
-            { id: "init-1", reason: "初期登録ボーナス", delta: 120, createdAt: "事前付与" }
-          ]
+          context: { trainType: "急行", board: "町田", alight: "新宿", car: 5, door: 3, departTime: "08:04" },
+          ledger: [{ id: "init-1", reason: "初期登録ボーナス", delta: 120, createdAt: "事前付与" }]
         };
       }
 
@@ -1013,262 +650,108 @@
             ...parsed,
             routeVotes: { ...base.routeVotes, ...(parsed.routeVotes || {}) },
             context: { ...base.context, ...(parsed.context || {}) },
+            usedHandoverCodes: Array.isArray(parsed.usedHandoverCodes) ? parsed.usedHandoverCodes : [],
             ledger: Array.isArray(parsed.ledger) && parsed.ledger.length ? parsed.ledger : base.ledger
           };
-        } catch (err) {
+        } catch (_) {
           return defaultState();
         }
       }
 
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       }
 
       let state = loadState();
       let draftContext = { ...state.context };
-      let tickerId = null;
       let isSubmittingCast = false;
 
-      function generateSerialBase() {
+      function syncDailyReportCounter() {
+        const today = getTodayJst();
+        if (state.reportDate !== today) {
+          state.reportDate = today;
+          state.reportCount = 0;
+        }
+      }
+
+      function generateCode4() {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         let out = "";
-        for (let i = 0; i < 4; i++) {
-          out += chars[Math.floor(Math.random() * chars.length)];
-        }
+        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
         return out;
-      }
-
-      function formatDynamicSerial() {
-        const now = new Date();
-        const sec = String(now.getSeconds()).padStart(2, "0");
-        const base = state.serialBase || "A8F2";
-        return `券面 #${base}-${sec}秒 ｜ 第${state.castCount}回発動`;
-      }
-
-      const lineHeaderLabel = document.getElementById("lineHeaderLabel");
-      const statusBadge = document.getElementById("statusBadge");
-      const contextRoute = document.getElementById("contextRoute");
-      const contextMeta = document.getElementById("contextMeta");
-      const inroStage = document.getElementById("inroStage");
-      const inroMedallion = document.getElementById("inroMedallion");
-      const inroSeam = document.getElementById("inroSeam");
-      const inroHeadline = document.getElementById("inroHeadline");
-      const serialPill = document.getElementById("serialPill");
-      const activateBtn = document.getElementById("activateBtn");
-      const castCountValue = document.getElementById("castCountValue");
-      const pointsValue = document.getElementById("pointsValue");
-      const pointsDelta = document.getElementById("pointsDelta");
-      const voteBtnText = document.getElementById("voteBtnText");
-      const toastEl = document.getElementById("toast");
-
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("is-visible");
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastEl.classList.remove("is-visible"), 2400);
       }
 
       function appendLedger(reason, delta) {
         state.points = Math.max(0, state.points + delta);
-        state.ledger.unshift({
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          reason,
-          delta,
-          createdAt: nowLabel()
-        });
+        state.ledger.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, reason, delta, createdAt: nowLabel() });
         state.ledger = state.ledger.slice(0, 40);
       }
 
       function setDeltaBadge(delta) {
-        pointsDelta.hidden = false;
-        if (delta < 0) {
-          pointsDelta.textContent = `${delta}pt`;
-          pointsDelta.classList.add("is-minus");
-        } else {
-          pointsDelta.textContent = `+${delta}pt`;
-          pointsDelta.classList.remove("is-minus");
-        }
+        const el = document.getElementById("pointsDelta");
+        el.hidden = false;
+        el.textContent = delta < 0 ? `${delta}pt` : `+${delta}pt`;
+        el.classList.toggle("is-minus", delta < 0);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("is-visible");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("is-visible"), 2400);
       }
 
       function render() {
+        syncDailyReportCounter();
         const canAfford = state.points >= CAST_COST;
-        lineHeaderLabel.textContent = MASTER.lineLabel;
+        document.getElementById("lineHeaderLabel").textContent = MASTER.lineLabel;
 
-        statusBadge.textContent = state.isLit ? "光臨中" : (canAfford ? "発動可能" : "残高不足");
-        statusBadge.classList.toggle("is-active", state.isLit);
+        const badge = document.getElementById("statusBadge");
+        badge.textContent = state.isLit ? "光臨中" : (canAfford ? "発動可能" : "残高不足");
+        badge.classList.toggle("is-active", state.isLit);
 
-        contextRoute.textContent = `${state.context.trainType}｜${state.context.board} → ${state.context.alight}`;
-        contextMeta.innerHTML = `<span>${state.context.car}号車</span><span>${state.context.door}番ドア</span><span>朝8時台想定</span>`;
+        document.getElementById("contextRoute").textContent = `${state.context.trainType}｜${state.context.board} → ${state.context.alight}`;
+        document.getElementById("contextMeta").innerHTML = `<span>${state.context.car}号車</span><span>${state.context.door}番ドア</span><span>朝8時台想定</span>`;
 
-        inroStage.classList.toggle("is-lit", state.isLit);
-        if (state.isLit) {
-          inroHeadline.textContent = "席取印籠 光臨中";
-          serialPill.classList.remove("is-idle");
-          serialPill.textContent = formatDynamicSerial();
-          inroMedallion.setAttribute("fill", "#153A52");
-          inroMedallion.setAttribute("stroke", "#38E8FF");
-          inroSeam.setAttribute("stroke", "#38E8FF");
-        } else {
-          inroHeadline.textContent = "印籠は閉じています";
-          serialPill.classList.add("is-idle");
-          serialPill.textContent = canAfford
-            ? `1回につき${CAST_COST}pt消費して発動します`
-            : `残高不足（あと${CAST_COST - state.points}ptで購入可能）`;
-          inroMedallion.setAttribute("fill", "#162844");
-          inroMedallion.setAttribute("stroke", "url(#goldGrad)");
-          inroSeam.setAttribute("stroke", "#E6C35C");
-        }
+        const stage = document.getElementById("inroStage");
+        stage.classList.toggle("is-lit", state.isLit);
+        document.getElementById("inroHeadline").textContent = state.isLit ? "席取印籠 光臨中" : "印籠は閉じています";
+        const pill = document.getElementById("serialPill");
+        pill.classList.toggle("is-idle", !state.isLit);
+        pill.textContent = state.isLit
+          ? `券面 #${state.serialBase || "A8F2"} ｜ 第${state.castCount}回発動`
+          : (canAfford ? `1回につき${CAST_COST}pt消費して発動します` : `残高不足（あと${CAST_COST - state.points}ptで購入可能）`);
 
+        const activateBtn = document.getElementById("activateBtn");
         activateBtn.disabled = isSubmittingCast;
-        activateBtn.classList.remove("is-ready", "is-buy", "is-busy");
-        if (isSubmittingCast) {
-          activateBtn.classList.add("is-busy");
-          activateBtn.textContent = "通信中…二重押し防止中";
-        } else if (!canAfford) {
-          activateBtn.classList.add("is-buy");
-          activateBtn.textContent = `残高不足：ポイントを購入する（必要${CAST_COST}pt）`;
-        } else {
-          activateBtn.classList.add("is-ready");
-          activateBtn.textContent = `印籠をかざす（-${CAST_COST}pt）`;
-        }
+        activateBtn.className = "action-btn " + (isSubmittingCast ? "is-busy" : (!canAfford ? "is-buy" : "is-ready"));
+        activateBtn.textContent = isSubmittingCast
+          ? "通信中…二重押し防止中"
+          : (!canAfford ? `残高不足：ポイントを購入する（必要${CAST_COST}pt）` : `印籠をかざす（-${CAST_COST}pt）`);
 
-        castCountValue.textContent = String(state.castCount || 0);
-        pointsValue.textContent = `保有：${state.points}pt`;
-
-        const topRoute = [...MASTER.routes].sort(
-          (a, b) => (state.routeVotes[b.id] || 0) - (state.routeVotes[a.id] || 0)
-        )[0];
-        if (topRoute) {
-          const rem = Math.max(0, MASTER.candidateThreshold - (state.routeVotes[topRoute.id] || 0));
-          voteBtnText.textContent = rem === 0 ? "投票（達成）" : `投票（残${rem}）`;
-        }
+        document.getElementById("castCountValue").textContent = String(state.castCount || 0);
+        document.getElementById("pointsValue").textContent = `保有：${state.points}pt`;
       }
 
-      function startTicker() {
-        clearInterval(tickerId);
-        tickerId = setInterval(() => {
-          if (state.isLit) {
-            serialPill.textContent = formatDynamicSerial();
-          }
-        }, 1000);
-      }
+      function openModal(id) { document.getElementById(id).classList.add("is-open"); }
+      function closeModal(id) { document.getElementById(id).classList.remove("is-open"); }
 
-      function openModal(id) {
-        document.getElementById(id).classList.add("is-open");
-      }
-      function closeModal(id) {
-        document.getElementById(id).classList.remove("is-open");
-      }
+      document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => closeModal(btn.dataset.close)));
+      document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("is-open"); });
+      });
 
-      // 随時発動＋減算＋通信中ロック＋残高不足モーダル
-      activateBtn.addEventListener("click", async () => {
+      document.getElementById("activateBtn").addEventListener("click", async () => {
         if (isSubmittingCast) return;
-
         if (state.points < CAST_COST) {
           renderBuyModal();
           openModal("buyModal");
-          showToast("ポイントが不足しています。購入画面を開きました");
+          showToast("ポイント不足のため購入画面を開きました");
           return;
         }
-
         isSubmittingCast = true;
         render();
-
-        try {
-          const ctxPayload = {
-            lineId: "odakyu_odawara",
-            departTime: state.context.departTime || "08:04",
-            car: state.context.car,
-            door: state.context.door,
-            carNo: state.context.car,
-            doorNo: state.context.door
-          };
-
-          await syncCheckinToGas(ctxPayload);
-
-          state.isLit = true;
-          state.castCount = (state.castCount || 0) + 1;
-          state.serialBase = generateSerialBase();
-          appendLedger(
-            `印籠発動（${state.context.trainType}・${state.context.car}号車）`,
-            -CAST_COST
-          );
-          saveState();
-          setDeltaBadge(-CAST_COST);
-
-          if (navigator.vibrate) {
-            try { navigator.vibrate(45); } catch (_) {}
-          }
-          showToast(`印籠を発動しました（-${CAST_COST}pt）`);
-        } catch (err) {
-          showToast("通信に失敗しました。残高は減算されていません");
-        } finally {
-          isSubmittingCast = false;
-          render();
-        }
-      });
-
-      // 検証用：発動状態とカウントのリセット
-      document.getElementById("nextDayResetBtn").addEventListener("click", () => {
-        state.isLit = false;
-        state.castCount = 0;
-        pointsDelta.hidden = true;
-        saveState();
-        renderMatchBanner(state.context, { otherCarCount: 0, otherSlotLineCount: 0 });
-        showToast("印籠の状態とカウントをリセットしました");
-        render();
-      });
-
-      document.querySelectorAll("[data-close]").forEach((btn) => {
-        btn.addEventListener("click", () => closeModal(btn.dataset.close));
-      });
-      document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
-        backdrop.addEventListener("click", (e) => {
-          if (e.target === backdrop) backdrop.classList.remove("is-open");
-        });
-      });
-
-      // 乗車条件変更モーダル
-      function renderChips(containerId, items, selected, onSelect) {
-        const el = document.getElementById(containerId);
-        el.innerHTML = "";
-        items.forEach((item) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chip" + (item === selected ? " is-selected" : "");
-          btn.textContent = typeof item === "number" ? `${item}` : item;
-          btn.addEventListener("click", () => {
-            onSelect(item);
-            renderContextModal();
-          });
-          el.appendChild(btn);
-        });
-      }
-
-      function renderContextModal() {
-        renderChips("typeChips", MASTER.trainTypes, draftContext.trainType, (v) => { draftContext.trainType = v; });
-        renderChips("boardChips", MASTER.stations, draftContext.board, (v) => { draftContext.board = v; });
-        renderChips("alightChips", MASTER.stations, draftContext.alight, (v) => { draftContext.alight = v; });
-        renderChips("carChips", MASTER.cars, draftContext.car, (v) => { draftContext.car = v; });
-        renderChips("doorChips", MASTER.doors, draftContext.door, (v) => { draftContext.door = v; });
-      }
-
-      document.getElementById("contextBar").addEventListener("click", () => {
-        draftContext = { ...state.context };
-        renderContextModal();
-        openModal("contextModal");
-      });
-
-      document.getElementById("saveContextBtn").addEventListener("click", async () => {
-        state.context = { ...draftContext };
-        saveState();
-        closeModal("contextModal");
-        renderMatchBanner(state.context, { otherCarCount: 0, otherSlotLineCount: 0 });
-        showToast("乗車条件を保存しました");
-        render();
-
         try {
           await syncCheckinToGas({
             lineId: "odakyu_odawara",
@@ -1278,43 +761,153 @@
             carNo: state.context.car,
             doorNo: state.context.door
           });
+          state.isLit = true;
+          state.castCount = (state.castCount || 0) + 1;
+          state.serialBase = generateCode4();
+          appendLedger(`印籠発動（${state.context.trainType}・${state.context.car}号車）`, -CAST_COST);
+          saveState();
+          setDeltaBadge(-CAST_COST);
+          showToast(`印籠を発動しました（-${CAST_COST}pt）`);
+        } catch (_) {
+          showToast("通信に失敗しました。残高は減算されていません");
+        } finally {
+          isSubmittingCast = false;
+          render();
+        }
+      });
+
+      // 譲り合い合意コード
+      function renderHandoverModal() {
+        const now = Date.now();
+        const box = document.getElementById("issuedCodeBox");
+        const meta = document.getElementById("issuedCodeMeta");
+        if (state.handoverCode && now < state.handoverExpiresAt) {
+          const remSec = Math.ceil((state.handoverExpiresAt - now) / 1000);
+          box.textContent = state.handoverCode;
+          meta.textContent = `有効残り約${remSec}秒（${state.context.car}号車・${state.context.door}番ドア）`;
+        } else {
+          box.textContent = "----";
+          meta.textContent = "次の駅で降車予定ならコードを発行し、相手と照合してください。";
+        }
+      }
+
+      document.getElementById("openHandoverBtn").addEventListener("click", () => { renderHandoverModal(); openModal("handoverModal"); });
+      document.getElementById("issueCodeBtn").addEventListener("click", () => {
+        state.handoverCode = generateCode4();
+        state.handoverExpiresAt = Date.now() + 3 * 60 * 1000;
+        saveState();
+        renderHandoverModal();
+        showToast("3分有効の合意コードを発行しました");
+      });
+
+      document.getElementById("confirmHandoverBtn").addEventListener("click", () => {
+        const code = (document.getElementById("partnerCodeInput").value || "").trim().toUpperCase();
+        if (code.length !== 4) {
+          showToast("4桁の合意コードを入力してください");
+          return;
+        }
+        if (state.usedHandoverCodes.includes(code)) {
+          showToast("このコードはすでに使用済みです");
+          return;
+        }
+        if (Date.now() - (state.lastHandoverAt || 0) < 60 * 1000) {
+          showToast("連続付与のクールダウン中です（1分後に再試行）");
+          return;
+        }
+        state.usedHandoverCodes = [...state.usedHandoverCodes.slice(-29), code];
+        state.lastHandoverAt = Date.now();
+        appendLedger(`譲り合い完了ボーナス（コード ${code}）`, HANDOVER_REWARD);
+        saveState();
+        setDeltaBadge(HANDOVER_REWARD);
+        document.getElementById("partnerCodeInput").value = "";
+        render();
+        showToast(`譲り合い完了！ +${HANDOVER_REWARD}pt 補充されました`);
+      });
+
+      // 混雑共有（1日2回まで +3pt）
+      function renderReportModal() {
+        syncDailyReportCounter();
+        document.getElementById("reportCountLabel").textContent = `${state.reportCount} / ${REPORT_DAILY_LIMIT}回`;
+      }
+      document.getElementById("openReportBtn").addEventListener("click", () => { renderReportModal(); openModal("reportModal"); });
+      document.querySelectorAll(".report-choice").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          syncDailyReportCounter();
+          if (state.reportCount >= REPORT_DAILY_LIMIT) {
+            showToast("本日の混雑共有ボーナス上限（2回）に達しました");
+            return;
+          }
+          const status = btn.dataset.status;
+          state.reportCount += 1;
+          appendLedger(`混雑・ドア共有（${status}）`, REPORT_REWARD);
+          saveState();
+          setDeltaBadge(REPORT_REWARD);
+          renderReportModal();
+          render();
+          closeModal("reportModal");
+          showToast(`${status}を共有しました（+${REPORT_REWARD}pt）`);
+        });
+      });
+
+      // 乗車条件変更
+      function renderChips(containerId, items, selected, onSelect) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = "";
+        items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (item === selected ? " is-selected" : "");
+          btn.textContent = `${item}`;
+          btn.addEventListener("click", () => { onSelect(item); renderContextModal(); });
+          el.appendChild(btn);
+        });
+      }
+      function renderContextModal() {
+        renderChips("typeChips", MASTER.trainTypes, draftContext.trainType, (v) => { draftContext.trainType = v; });
+        renderChips("boardChips", MASTER.stations, draftContext.board, (v) => { draftContext.board = v; });
+        renderChips("alightChips", MASTER.stations, draftContext.alight, (v) => { draftContext.alight = v; });
+        renderChips("carChips", MASTER.cars, draftContext.car, (v) => { draftContext.car = v; });
+        renderChips("doorChips", MASTER.doors, draftContext.door, (v) => { draftContext.door = v; });
+      }
+      document.getElementById("contextBar").addEventListener("click", () => { draftContext = { ...state.context }; renderContextModal(); openModal("contextModal"); });
+      document.getElementById("saveContextBtn").addEventListener("click", async () => {
+        state.context = { ...draftContext };
+        saveState();
+        closeModal("contextModal");
+        renderMatchBanner(state.context, { otherCarCount: 0, otherSlotLineCount: 0 });
+        render();
+        showToast("乗車条件を保存しました");
+        try {
+          await syncCheckinToGas({ lineId: "odakyu_odawara", departTime: state.context.departTime || "08:04", car: state.context.car, door: state.context.door, carNo: state.context.car, doorNo: state.context.door });
         } catch (_) {}
       });
 
-      // ポイント購入モーダル
+      // ポイント購入
       function renderBuyModal() {
         document.getElementById("buyModalBalance").textContent = `${state.points}pt`;
         const list = document.getElementById("packList");
         list.innerHTML = "";
-
         MASTER.packs.forEach((pack) => {
           const card = document.createElement("div");
           card.className = "pack-card" + (pack.popular ? " is-popular" : "");
-
           const top = document.createElement("div");
-          top.className = "pack-top";
-
-          const info = document.createElement("div");
-          info.innerHTML = `
-            <div class="pack-name">${pack.name}（+${pack.points}pt）</div>
-            <div class="pack-sub">${pack.priceLabel} ｜ ${pack.note}</div>
-          `;
-
+          top.className = "row-between";
+          top.innerHTML = `<div><div class="ledger-reason">${pack.name}（+${pack.points}pt）</div><div class="ledger-time">${pack.priceLabel} ｜ ${pack.note}</div></div>`;
           const checkoutUrl = PAYMENT_LINKS[pack.id];
           if (checkoutUrl) {
-            const link = document.createElement("a");
-            link.className = "buy-btn";
-            link.href = checkoutUrl;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = `${pack.priceLabel}で購入`;
-            top.append(info, link);
+            const a = document.createElement("a");
+            a.className = "buy-btn";
+            a.href = checkoutUrl;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = `${pack.priceLabel}で購入`;
+            top.appendChild(a);
           } else {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "buy-btn";
-            btn.textContent = `仮決済 +${pack.points}pt`;
-            btn.addEventListener("click", () => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "buy-btn";
+            b.textContent = `仮決済 +${pack.points}pt`;
+            b.addEventListener("click", () => {
               appendLedger(`Web決済購入（${pack.name}・検証）`, pack.points);
               saveState();
               setDeltaBadge(pack.points);
@@ -1322,53 +915,37 @@
               render();
               showToast(`${pack.name}を購入しました（+${pack.points}pt）`);
             });
-            top.append(info, btn);
+            top.appendChild(b);
           }
-
           card.appendChild(top);
           list.appendChild(card);
         });
       }
+      document.getElementById("openBuyBtn").addEventListener("click", () => { renderBuyModal(); openModal("buyModal"); });
 
-      document.getElementById("openBuyBtn").addEventListener("click", () => {
-        renderBuyModal();
-        openModal("buyModal");
-      });
-
-      // 路線解禁投票シート
-      function renderVoteList() {
-        const list = document.getElementById("voteList");
-        list.innerHTML = "";
+      // 投票＆履歴
+      function renderLedgerAndVotes() {
+        const voteList = document.getElementById("voteList");
+        voteList.innerHTML = "";
         MASTER.routes.forEach((route) => {
           const votes = state.routeVotes[route.id] || 0;
           const isVoted = state.votedRouteId === route.id;
-          const remaining = Math.max(0, MASTER.candidateThreshold - votes);
+          const rem = Math.max(0, MASTER.candidateThreshold - votes);
           const pct = Math.min(100, Math.round((votes / MASTER.candidateThreshold) * 100));
-
           const card = document.createElement("div");
           card.className = "route-card";
-
           const top = document.createElement("div");
-          top.className = "route-top";
-
-          const info = document.createElement("div");
-          info.innerHTML = `
-            <div class="route-name">${route.name}</div>
-            <div class="route-sub">${route.note} ｜ 現在 ${votes}票（${remaining === 0 ? "候補入り達成！" : `あと${remaining}票で候補入り`}）</div>
-          `;
-
+          top.className = "row-between";
+          top.innerHTML = `<div><div class="ledger-reason">${route.name}</div><div class="ledger-time">${route.note} ｜ ${votes}票（${rem === 0 ? "候補入り！" : `あと${rem}票`}）</div></div>`;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "vote-btn" + (isVoted ? " is-voted" : "");
           btn.textContent = isVoted ? "投票済み" : "投票する";
           btn.addEventListener("click", () => {
             if (isVoted) return;
-            if (state.votedRouteId && state.routeVotes[state.votedRouteId] > 0) {
-              state.routeVotes[state.votedRouteId] -= 1;
-            }
+            if (state.votedRouteId && state.routeVotes[state.votedRouteId] > 0) state.routeVotes[state.votedRouteId] -= 1;
             state.votedRouteId = route.id;
             state.routeVotes[route.id] = (state.routeVotes[route.id] || 0) + 1;
-
             if (!state.voteBonusClaimed) {
               state.voteBonusClaimed = true;
               appendLedger(`路線投票参加（${route.name}）`, VOTE_REWARD);
@@ -1377,56 +954,42 @@
             } else {
               showToast(`投票先を ${route.name} に変更しました`);
             }
-
             saveState();
             sendVoteToGas(route.id).catch(() => {});
-            renderVoteList();
+            renderLedgerAndVotes();
             render();
           });
-
-          top.append(info, btn);
-
+          top.appendChild(btn);
           const track = document.createElement("div");
           track.className = "progress-track";
           track.innerHTML = `<div class="progress-fill" style="width:${pct}%"></div>`;
-
           card.append(top, track);
-          list.appendChild(card);
+          voteList.appendChild(card);
         });
-      }
 
-      document.getElementById("openVoteBtn").addEventListener("click", () => {
-        renderVoteList();
-        openModal("voteModal");
-      });
-
-      // ポイント履歴シート
-      function renderLedgerList() {
-        const list = document.getElementById("ledgerList");
-        list.innerHTML = "";
+        const ledgerList = document.getElementById("ledgerList");
+        ledgerList.innerHTML = "";
         state.ledger.forEach((item) => {
           const row = document.createElement("div");
           row.className = "ledger-item";
           const isMinus = item.delta < 0;
-          const sign = item.delta > 0 ? `+${item.delta}` : `${item.delta}`;
-          row.innerHTML = `
-            <div>
-              <div class="ledger-reason">${item.reason}</div>
-              <div class="ledger-time">${item.createdAt}</div>
-            </div>
-            <div class="ledger-delta ${isMinus ? "is-minus" : ""}">${sign}pt</div>
-          `;
-          list.appendChild(row);
+          row.innerHTML = `<div><div class="ledger-reason">${item.reason}</div><div class="ledger-time">${item.createdAt}</div></div><div class="ledger-delta ${isMinus ? "is-minus" : ""}">${item.delta > 0 ? `+${item.delta}` : item.delta}pt</div>`;
+          ledgerList.appendChild(row);
         });
       }
+      document.getElementById("openLedgerBtn").addEventListener("click", () => { renderLedgerAndVotes(); openModal("ledgerModal"); });
 
-      document.getElementById("openLedgerBtn").addEventListener("click", () => {
-        renderLedgerList();
-        openModal("ledgerModal");
+      document.getElementById("nextDayResetBtn").addEventListener("click", () => {
+        state.isLit = false;
+        state.castCount = 0;
+        document.getElementById("pointsDelta").hidden = true;
+        saveState();
+        renderMatchBanner(state.context, { otherCarCount: 0, otherSlotLineCount: 0 });
+        render();
+        showToast("印籠の状態とカウントをリセットしました");
       });
 
       render();
-      startTicker();
     })();
   </script>
 </body>
