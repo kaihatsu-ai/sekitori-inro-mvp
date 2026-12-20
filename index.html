@@ -359,6 +359,13 @@
     </header>
 
     <button id="contextBar" class="context-bar" type="button">
+      <div id="incomingBanner" class="incoming-banner" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:var(--radius-md);border:1px solid var(--gold);background:rgba(230,195,92,0.16);">
+      <div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold-bright);">同号車から「譲ってほしい」が届いています</div>
+        <div id="incomingSub" style="font-size:11px;color:var(--text-main);margin-top:2px;">承認すると合意成立（完了で+15pt）</div>
+      </div>
+      <button id="quickApproveBtn" class="pill-btn" type="button">承認する</button>
+    </div>
       <div>
         <div id="contextRoute" class="context-route">急行｜町田 → 新宿</div>
         <div id="contextMeta" class="context-meta">
