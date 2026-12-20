@@ -23,6 +23,7 @@
       --cyan-soft: rgba(56, 232, 255, 0.16);
       --gold-soft: rgba(230, 195, 92, 0.16);
       --success: #34d399;
+      --danger: #fb7185;
       --radius-lg: 22px;
       --radius-md: 15px;
       --radius-sm: 10px;
@@ -281,7 +282,7 @@
       font-weight: 800;
       letter-spacing: 0.06em;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.2s ease;
+      transition: transform 0.12s ease, filter 0.2s ease, opacity 0.2s ease;
     }
 
     .action-btn.is-ready {
@@ -298,11 +299,18 @@
       transform: scale(0.98);
     }
 
-    .action-btn.is-done {
+    .action-btn.is-buy {
+      color: var(--bg-ink);
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--gold-bright) 100%);
+      box-shadow: 0 8px 24px rgba(56, 232, 255, 0.28);
+    }
+
+    .action-btn.is-busy {
       color: var(--text-muted);
       background: var(--surface-elevated);
       border: 1px solid var(--border-subtle);
-      cursor: default;
+      cursor: wait;
+      opacity: 0.85;
     }
 
     /* 5. 最下部カード */
@@ -347,19 +355,23 @@
       color: var(--success);
     }
 
+    .points-delta.is-minus {
+      color: var(--danger);
+    }
+
     .sub-actions {
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
     }
 
     .ghost-btn {
-      padding: 11px 12px;
+      padding: 11px 8px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-ink);
       color: var(--text-main);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -369,6 +381,12 @@
       border-color: var(--border-gold);
       background: var(--gold-soft);
       color: var(--gold-bright);
+    }
+
+    .ghost-btn.is-cyan {
+      border-color: rgba(56, 232, 255, 0.45);
+      background: var(--cyan-soft);
+      color: var(--cyan);
     }
 
     .ghost-btn:active {
@@ -501,8 +519,8 @@
       color: var(--gold-bright);
     }
 
-    /* 路線投票リスト */
-    .route-card {
+    /* 路線投票・課金パックリスト */
+    .route-card, .pack-card {
       padding: 12px;
       border-radius: var(--radius-sm);
       background: var(--bg-ink);
@@ -512,25 +530,30 @@
       gap: 8px;
     }
 
-    .route-top {
+    .pack-card.is-popular {
+      border-color: var(--gold);
+      background: rgba(230, 195, 92, 0.08);
+    }
+
+    .route-top, .pack-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .route-name {
+    .route-name, .pack-name {
       font-size: 14px;
       font-weight: 800;
     }
 
-    .route-sub {
+    .route-sub, .pack-sub {
       font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
-    .vote-btn {
+    .vote-btn, .buy-btn {
       padding: 8px 14px;
       border-radius: 999px;
       border: 1px solid var(--gold);
@@ -540,6 +563,7 @@
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+      text-decoration: none;
     }
 
     .vote-btn.is-voted {
@@ -595,7 +619,17 @@
     }
 
     .ledger-delta.is-minus {
-      color: var(--gold-bright);
+      color: var(--danger);
+    }
+
+    .notice-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 232, 255, 0.08);
+      border: 1px solid rgba(56, 232, 255, 0.28);
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
 
     /* トースト通知 */
@@ -661,7 +695,7 @@
         <div class="brand-title">席取印籠</div>
         <div id="lineHeaderLabel" class="brand-sub">小田急線・上り（朝通勤版）</div>
       </div>
-      <div id="statusBadge" class="status-badge">未発動</div>
+      <div id="statusBadge" class="status-badge">待機中</div>
     </header>
 
     <!-- 2. 乗車コンテキスト帯 -->
@@ -689,14 +723,10 @@
             <stop offset="100%" stop-color="#8A6314" />
           </linearGradient>
         </defs>
-        <!-- 紐・根付 -->
         <path d="M100 18 C82 18 76 34 86 44 L114 44 C124 34 118 18 100 18 Z" fill="url(#goldGrad)" />
         <circle cx="100" cy="24" r="7" fill="#38E8FF" />
-        <!-- 印籠本体 -->
         <rect x="46" y="44" width="108" height="132" rx="22" fill="#101B2E" stroke="url(#goldGrad)" stroke-width="5" />
-        <!-- 蓋の合わせ目 -->
         <line id="inroSeam" x1="48" y1="96" x2="152" y2="96" stroke="#E6C35C" stroke-width="3" />
-        <!-- 中央の席取紋章 -->
         <circle id="inroMedallion" cx="100" cy="112" r="34" fill="#162844" stroke="url(#goldGrad)" stroke-width="3" />
         <path d="M100 84 L124 112 L100 140 L76 112 Z" stroke="#E6C35C" stroke-width="2.5" fill="rgba(230,195,92,0.12)" />
         <text x="100" y="120" text-anchor="middle" fill="#FFE89E" font-size="22" font-weight="900" font-family="serif">席</text>
@@ -704,7 +734,7 @@
 
       <div class="inro-caption">
         <div id="inroHeadline" class="inro-headline">印籠は閉じています</div>
-        <div id="serialPill" class="serial-pill is-idle">発動すると動的シリアルが表示されます</div>
+        <div id="serialPill" class="serial-pill is-idle">1回につき10pt消費して発動します</div>
       </div>
     </section>
 
@@ -718,29 +748,30 @@
 
     <!-- 4. 下部アクションボタン -->
     <button id="activateBtn" class="action-btn is-ready" type="button">
-      印籠をかざす（+10pt）
+      印籠をかざす（-10pt）
     </button>
 
     <!-- 5. 最下部カード -->
     <footer class="footer-card">
       <div class="points-row">
-        <span class="points-label">保有ポイント</span>
+        <span class="points-label">保有ポイント（発動回数：<span id="castCountValue">0</span>回）</span>
         <div class="points-right">
           <span id="pointsValue" class="points-value">保有：120pt</span>
-          <span id="pointsDelta" class="points-delta" hidden>+10pt</span>
+          <span id="pointsDelta" class="points-delta" hidden>-10pt</span>
         </div>
       </div>
 
       <div class="sub-actions">
+        <button id="openBuyBtn" class="ghost-btn is-cyan" type="button">ポイント購入</button>
         <button id="openLedgerBtn" class="ghost-btn" type="button">ポイント履歴</button>
         <button id="openVoteBtn" class="ghost-btn is-accent" type="button">
-          <span id="voteBtnText">次の路線に投票</span>
+          <span id="voteBtnText">路線投票</span>
         </button>
       </div>
 
       <div class="disclaimer-row">
         <span>※混雑・車両状況により着席を保証するものではありません</span>
-        <button id="nextDayResetBtn" class="reset-btn" type="button" title="検証用に翌日扱いでリセット">翌日リセット（検証用）</button>
+        <button id="nextDayResetBtn" class="reset-btn" type="button" title="検証用に発動状態とカウントをリセット">状態リセット</button>
       </div>
     </footer>
   </main>
@@ -782,6 +813,21 @@
     </div>
   </div>
 
+  <!-- ポイント購入（Web決済導線）モーダル -->
+  <div id="buyModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="buyModalTitle">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 id="buyModalTitle" class="sheet-title">ポイントを購入する</h2>
+        <button type="button" class="close-btn" data-close="buyModal">閉じる</button>
+      </div>
+      <div class="field-label">現在の残高：<strong id="buyModalBalance">120pt</strong>（印籠1回＝10pt消費）</div>
+      <div id="packList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="notice-box">
+        ※Web決済（Stripe Payment Link等）で売上を受け取る想定です。本番運用時は決済完了Webhook／GAS側で残高を検証・加算し、改ざんを防止してください。
+      </div>
+    </div>
+  </div>
+
   <!-- 路線解禁投票シート -->
   <div id="voteModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="voteModalTitle">
     <div class="sheet">
@@ -806,8 +852,100 @@
   </div>
 
   <script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwIDHVPx2DnL7IqMLTtb7iHiO5NfUluLscyML3uD10Wj-kQpULKt5a4PVRe7Oq4mQ1h/exec';
+
+    // Web決済（Stripe Payment Link等）のURLをここに設定（未設定時は検証用加算ボタンを表示）
+    const PAYMENT_LINKS = {
+      pack_100: "",
+      pack_350: "",
+      pack_800: ""
+    };
+
+    function getUserKey() {
+      let k = localStorage.getItem('sekitori_user_key');
+      if (!k) {
+        k = 'u_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('sekitori_user_key', k);
+      }
+      return k;
+    }
+
+    function getTodayJst() {
+      return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+    }
+
+    function getTimeSlot(departTime) {
+      const hour = departTime ? String(departTime).split(":")[0] : "08";
+      return `slot_${hour.padStart(2, "0")}`;
+    }
+
+    function renderMatchBanner(ctx, counts) {
+      const banner = document.getElementById("match-banner");
+      const badge = document.getElementById("match-badge");
+      const main = document.getElementById("match-main");
+      const sub = document.getElementById("match-sub");
+      if (!banner || !badge || !main || !sub) return;
+
+      const otherCar = Number(counts?.otherCarCount ?? 0);
+      const otherSlot = Number(counts?.otherSlotLineCount ?? 0);
+      const departTime = ctx?.departTime || "08:04";
+      const carNo = ctx?.car || ctx?.carNo || 5;
+      const doorNo = ctx?.door || ctx?.doorNo || 3;
+
+      if (otherCar >= 1) {
+        banner.dataset.tier = "1";
+        badge.textContent = "同号車マッチ";
+        main.textContent = `${departTime}発・${carNo}号車：ほか${otherCar}人が乗車中`;
+        sub.textContent = `${doorNo}番ドア付近の目安を表示中（着席保証なし）`;
+      } else if (otherSlot >= 1) {
+        banner.dataset.tier = "2";
+        badge.textContent = "朝帯へ拡大中";
+        main.textContent = `この号車はこれから｜小田急線・朝帯は${otherSlot}人`;
+        sub.textContent = `同便・同号車は集計拡大中（着席保証なし）`;
+      } else {
+        banner.dataset.tier = "3";
+        badge.textContent = "先駆け印籠";
+        main.textContent = "本日の小田急線・一番乗り（開拓者モード）";
+        sub.textContent = "※混雑・車両状況により着席を保証するものではありません";
+      }
+    }
+
+    async function syncCheckinToGas(ctx) {
+      if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return null;
+      const payload = {
+        action: 'checkin',
+        date: getTodayJst(),
+        slot: getTimeSlot(ctx.departTime || '08:04'),
+        lineId: ctx.lineId || 'odakyu_odawara',
+        departTime: ctx.departTime || '08:04',
+        carNo: ctx.carNo || 5,
+        doorNo: ctx.doorNo || 3,
+        userKey: getUserKey()
+      };
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.ok && data.counts) {
+        renderMatchBanner(ctx, data.counts);
+      }
+      return data;
+    }
+
+    async function sendVoteToGas(lineId) {
+      if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return null;
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'vote', lineId, userKey: getUserKey() })
+      });
+      const data = await res.json();
+      return data.ok ? data.votes : null;
+    }
+
     (() => {
-      // 横展開しやすいマスタ配列（初期値：小田急線・上り）
       const MASTER = {
         lineLabel: "小田急線・上り（朝通勤版）",
         trainTypes: ["各駅停車", "急行", "快速急行"],
@@ -820,19 +958,17 @@
           { id: "yokohama", name: "JR横浜線", note: "町田で乗り換え需要", votes: 21 },
           { id: "denentoshi", name: "東急田園都市線", note: "長距離×朝上りの混雑帯", votes: 14 },
           { id: "keio", name: "京王線", note: "新宿エリアの通勤需要", votes: 9 }
+        ],
+        packs: [
+          { id: "pack_100", name: "お試しパック", points: 100, priceLabel: "¥120", note: "印籠10回分", popular: false },
+          { id: "pack_350", name: "通勤パック", points: 350, priceLabel: "¥380", note: "印籠35回分（人気）", popular: true },
+          { id: "pack_800", name: "定期券パック", points: 800, priceLabel: "¥780", note: "印籠80回分", popular: false }
         ]
       };
 
-      const STORAGE_KEY = "sekitori_inro_mvp_ja_v1";
-      const DAILY_REWARD = 10;
+      const STORAGE_KEY = "sekitori_inro_mvp_ja_v2";
+      const CAST_COST = 10;
       const VOTE_REWARD = 5;
-
-      function formatDateKey(dateObj) {
-        const y = dateObj.getFullYear();
-        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-        const d = String(dateObj.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
-      }
 
       function nowLabel() {
         const d = new Date();
@@ -846,8 +982,8 @@
       function defaultState() {
         return {
           points: 120,
-          simulatedDayOffset: 0,
-          lastActivatedDate: null,
+          castCount: 0,
+          isLit: false,
           serialBase: null,
           votedRouteId: null,
           voteBonusClaimed: false,
@@ -857,7 +993,8 @@
             board: "町田",
             alight: "新宿",
             car: 5,
-            door: 3
+            door: 3,
+            departTime: "08:04"
           },
           ledger: [
             { id: "init-1", reason: "初期登録ボーナス", delta: 120, createdAt: "事前付与" }
@@ -886,24 +1023,13 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          // プライベートブラウズ等で保存できない場合はメモリ上で継続
-        }
+        } catch (err) {}
       }
 
       let state = loadState();
       let draftContext = { ...state.context };
       let tickerId = null;
-
-      function currentLogicalDateKey() {
-        const d = new Date();
-        d.setDate(d.getDate() + (state.simulatedDayOffset || 0));
-        return formatDateKey(d);
-      }
-
-      function isActivatedToday() {
-        return state.lastActivatedDate === currentLogicalDateKey();
-      }
+      let isSubmittingCast = false;
 
       function generateSerialBase() {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -918,10 +1044,9 @@
         const now = new Date();
         const sec = String(now.getSeconds()).padStart(2, "0");
         const base = state.serialBase || "A8F2";
-        return `券面 #${base}-${sec}秒 ｜ 09:30まで有効`;
+        return `券面 #${base}-${sec}秒 ｜ 第${state.castCount}回発動`;
       }
 
-      // DOM参照
       const lineHeaderLabel = document.getElementById("lineHeaderLabel");
       const statusBadge = document.getElementById("statusBadge");
       const contextRoute = document.getElementById("contextRoute");
@@ -932,6 +1057,7 @@
       const inroHeadline = document.getElementById("inroHeadline");
       const serialPill = document.getElementById("serialPill");
       const activateBtn = document.getElementById("activateBtn");
+      const castCountValue = document.getElementById("castCountValue");
       const pointsValue = document.getElementById("pointsValue");
       const pointsDelta = document.getElementById("pointsDelta");
       const voteBtnText = document.getElementById("voteBtnText");
@@ -941,7 +1067,7 @@
         toastEl.textContent = msg;
         toastEl.classList.add("is-visible");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastEl.classList.remove("is-visible"), 2300);
+        showToast._t = setTimeout(() => toastEl.classList.remove("is-visible"), 2400);
       }
 
       function appendLedger(reason, delta) {
@@ -952,22 +1078,32 @@
           delta,
           createdAt: nowLabel()
         });
-        state.ledger = state.ledger.slice(0, 30);
+        state.ledger = state.ledger.slice(0, 40);
+      }
+
+      function setDeltaBadge(delta) {
+        pointsDelta.hidden = false;
+        if (delta < 0) {
+          pointsDelta.textContent = `${delta}pt`;
+          pointsDelta.classList.add("is-minus");
+        } else {
+          pointsDelta.textContent = `+${delta}pt`;
+          pointsDelta.classList.remove("is-minus");
+        }
       }
 
       function render() {
-        const active = isActivatedToday();
-        const dayNote = state.simulatedDayOffset > 0 ? `（検証+${state.simulatedDayOffset}日）` : "";
-        lineHeaderLabel.textContent = `${MASTER.lineLabel}${dayNote}`;
+        const canAfford = state.points >= CAST_COST;
+        lineHeaderLabel.textContent = MASTER.lineLabel;
 
-        statusBadge.textContent = active ? "本日発動済み" : "未発動";
-        statusBadge.classList.toggle("is-active", active);
+        statusBadge.textContent = state.isLit ? "光臨中" : (canAfford ? "発動可能" : "残高不足");
+        statusBadge.classList.toggle("is-active", state.isLit);
 
         contextRoute.textContent = `${state.context.trainType}｜${state.context.board} → ${state.context.alight}`;
         contextMeta.innerHTML = `<span>${state.context.car}号車</span><span>${state.context.door}番ドア</span><span>朝8時台想定</span>`;
 
-        inroStage.classList.toggle("is-lit", active);
-        if (active) {
+        inroStage.classList.toggle("is-lit", state.isLit);
+        if (state.isLit) {
           inroHeadline.textContent = "席取印籠 光臨中";
           serialPill.classList.remove("is-idle");
           serialPill.textContent = formatDynamicSerial();
@@ -977,17 +1113,28 @@
         } else {
           inroHeadline.textContent = "印籠は閉じています";
           serialPill.classList.add("is-idle");
-          serialPill.textContent = "発動すると動的シリアルが表示されます";
+          serialPill.textContent = canAfford
+            ? `1回につき${CAST_COST}pt消費して発動します`
+            : `残高不足（あと${CAST_COST - state.points}ptで購入可能）`;
           inroMedallion.setAttribute("fill", "#162844");
           inroMedallion.setAttribute("stroke", "url(#goldGrad)");
           inroSeam.setAttribute("stroke", "#E6C35C");
         }
 
-        activateBtn.disabled = active;
-        activateBtn.classList.toggle("is-ready", !active);
-        activateBtn.classList.toggle("is-done", active);
-        activateBtn.textContent = active ? "本日分は発動済み" : `印籠をかざす（+${DAILY_REWARD}pt）`;
+        activateBtn.disabled = isSubmittingCast;
+        activateBtn.classList.remove("is-ready", "is-buy", "is-busy");
+        if (isSubmittingCast) {
+          activateBtn.classList.add("is-busy");
+          activateBtn.textContent = "通信中…二重押し防止中";
+        } else if (!canAfford) {
+          activateBtn.classList.add("is-buy");
+          activateBtn.textContent = `残高不足：ポイントを購入する（必要${CAST_COST}pt）`;
+        } else {
+          activateBtn.classList.add("is-ready");
+          activateBtn.textContent = `印籠をかざす（-${CAST_COST}pt）`;
+        }
 
+        castCountValue.textContent = String(state.castCount || 0);
         pointsValue.textContent = `保有：${state.points}pt`;
 
         const topRoute = [...MASTER.routes].sort(
@@ -995,63 +1142,84 @@
         )[0];
         if (topRoute) {
           const rem = Math.max(0, MASTER.candidateThreshold - (state.routeVotes[topRoute.id] || 0));
-          voteBtnText.textContent = rem === 0 ? "路線投票（候補到達あり）" : `路線投票（あと${rem}票）`;
+          voteBtnText.textContent = rem === 0 ? "投票（達成）" : `投票（残${rem}）`;
         }
       }
 
       function startTicker() {
         clearInterval(tickerId);
         tickerId = setInterval(() => {
-          if (isActivatedToday()) {
+          if (state.isLit) {
             serialPill.textContent = formatDynamicSerial();
           }
         }, 1000);
       }
 
-      // 1日1回の印籠発動
-      activateBtn.addEventListener("click", () => {
-        if (isActivatedToday()) return;
-        state.lastActivatedDate = currentLogicalDateKey();
-        state.serialBase = generateSerialBase();
-        appendLedger(
-          `朝の印籠発動（${state.context.trainType}・${state.context.car}号車）`,
-          DAILY_REWARD
-        );
-        saveState();
-
-        pointsDelta.hidden = false;
-        pointsDelta.textContent = `+${DAILY_REWARD}pt`;
-        if (navigator.vibrate) {
-          try { navigator.vibrate(45); } catch (_) {}
-        }
-        showToast(`印籠が光りました！ +${DAILY_REWARD}pt`);
-        render();
-        if (typeof syncCheckinToGas === "function") {
-          syncCheckinToGas({
-            lineId: "odakyu_odawara",
-            departTime: "08:04",
-            carNo: state.context.car,
-            doorNo: state.context.door
-          }).catch(() => {});
-        }
-      });
-
-      // 検証用：翌日リセット
-      document.getElementById("nextDayResetBtn").addEventListener("click", () => {
-        state.simulatedDayOffset = (state.simulatedDayOffset || 0) + 1;
-        pointsDelta.hidden = true;
-        saveState();
-        showToast("翌日扱いに進めました（本日未発動）");
-        render();
-      });
-
-      // モーダル制御
       function openModal(id) {
         document.getElementById(id).classList.add("is-open");
       }
       function closeModal(id) {
         document.getElementById(id).classList.remove("is-open");
       }
+
+      // 随時発動＋減算＋通信中ロック＋残高不足モーダル
+      activateBtn.addEventListener("click", async () => {
+        if (isSubmittingCast) return;
+
+        if (state.points < CAST_COST) {
+          renderBuyModal();
+          openModal("buyModal");
+          showToast("ポイントが不足しています。購入画面を開きました");
+          return;
+        }
+
+        isSubmittingCast = true;
+        render();
+
+        try {
+          const ctxPayload = {
+            lineId: "odakyu_odawara",
+            departTime: state.context.departTime || "08:04",
+            car: state.context.car,
+            door: state.context.door,
+            carNo: state.context.car,
+            doorNo: state.context.door
+          };
+
+          await syncCheckinToGas(ctxPayload);
+
+          state.isLit = true;
+          state.castCount = (state.castCount || 0) + 1;
+          state.serialBase = generateSerialBase();
+          appendLedger(
+            `印籠発動（${state.context.trainType}・${state.context.car}号車）`,
+            -CAST_COST
+          );
+          saveState();
+          setDeltaBadge(-CAST_COST);
+
+          if (navigator.vibrate) {
+            try { navigator.vibrate(45); } catch (_) {}
+          }
+          showToast(`印籠を発動しました（-${CAST_COST}pt）`);
+        } catch (err) {
+          showToast("通信に失敗しました。残高は減算されていません");
+        } finally {
+          isSubmittingCast = false;
+          render();
+        }
+      });
+
+      // 検証用：発動状態とカウントのリセット
+      document.getElementById("nextDayResetBtn").addEventListener("click", () => {
+        state.isLit = false;
+        state.castCount = 0;
+        pointsDelta.hidden = true;
+        saveState();
+        renderMatchBanner(state.context, { otherCarCount: 0, otherSlotLineCount: 0 });
+        showToast("印籠の状態とカウントをリセットしました");
+        render();
+      });
 
       document.querySelectorAll("[data-close]").forEach((btn) => {
         btn.addEventListener("click", () => closeModal(btn.dataset.close));
@@ -1093,15 +1261,81 @@
         openModal("contextModal");
       });
 
-      document.getElementById("saveContextBtn").addEventListener("click", () => {
+      document.getElementById("saveContextBtn").addEventListener("click", async () => {
         state.context = { ...draftContext };
         saveState();
         closeModal("contextModal");
+        renderMatchBanner(state.context, { otherCarCount: 0, otherSlotLineCount: 0 });
         showToast("乗車条件を保存しました");
         render();
+
+        try {
+          await syncCheckinToGas({
+            lineId: "odakyu_odawara",
+            departTime: state.context.departTime || "08:04",
+            car: state.context.car,
+            door: state.context.door,
+            carNo: state.context.car,
+            doorNo: state.context.door
+          });
+        } catch (_) {}
       });
 
-      // 路線解禁投票シート（1路線1票＋「あと◯票で候補入り」）
+      // ポイント購入モーダル
+      function renderBuyModal() {
+        document.getElementById("buyModalBalance").textContent = `${state.points}pt`;
+        const list = document.getElementById("packList");
+        list.innerHTML = "";
+
+        MASTER.packs.forEach((pack) => {
+          const card = document.createElement("div");
+          card.className = "pack-card" + (pack.popular ? " is-popular" : "");
+
+          const top = document.createElement("div");
+          top.className = "pack-top";
+
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <div class="pack-name">${pack.name}（+${pack.points}pt）</div>
+            <div class="pack-sub">${pack.priceLabel} ｜ ${pack.note}</div>
+          `;
+
+          const checkoutUrl = PAYMENT_LINKS[pack.id];
+          if (checkoutUrl) {
+            const link = document.createElement("a");
+            link.className = "buy-btn";
+            link.href = checkoutUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = `${pack.priceLabel}で購入`;
+            top.append(info, link);
+          } else {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "buy-btn";
+            btn.textContent = `仮決済 +${pack.points}pt`;
+            btn.addEventListener("click", () => {
+              appendLedger(`Web決済購入（${pack.name}・検証）`, pack.points);
+              saveState();
+              setDeltaBadge(pack.points);
+              renderBuyModal();
+              render();
+              showToast(`${pack.name}を購入しました（+${pack.points}pt）`);
+            });
+            top.append(info, btn);
+          }
+
+          card.appendChild(top);
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById("openBuyBtn").addEventListener("click", () => {
+        renderBuyModal();
+        openModal("buyModal");
+      });
+
+      // 路線解禁投票シート
       function renderVoteList() {
         const list = document.getElementById("voteList");
         list.innerHTML = "";
@@ -1138,17 +1372,14 @@
             if (!state.voteBonusClaimed) {
               state.voteBonusClaimed = true;
               appendLedger(`路線投票参加（${route.name}）`, VOTE_REWARD);
-              pointsDelta.hidden = false;
-              pointsDelta.textContent = `+${VOTE_REWARD}pt`;
+              setDeltaBadge(VOTE_REWARD);
               showToast(`${route.name} に投票しました（+${VOTE_REWARD}pt）`);
             } else {
               showToast(`投票先を ${route.name} に変更しました`);
             }
 
             saveState();
-            if (typeof sendVoteToGas === "function") {
-              sendVoteToGas(route.id).catch(() => {});
-            }
+            sendVoteToGas(route.id).catch(() => {});
             renderVoteList();
             render();
           });
@@ -1197,93 +1428,6 @@
       render();
       startTicker();
     })();
-
-function getTimeSlot(departTime) {
-  const hour = departTime ? String(departTime).split(":")[0] : "08";
-  return `slot_${hour.padStart(2, "0")}`;
-}
-
-function renderMatchBanner(ctx, counts) {
-  const banner = document.getElementById("match-banner");
-  const badge = document.getElementById("match-badge");
-  const main = document.getElementById("match-main");
-  const sub = document.getElementById("match-sub");
-  if (!banner || !badge || !main || !sub) return;
-
-  const otherCar = Number(counts?.otherCarCount ?? 0);
-  const otherSlot = Number(counts?.otherSlotLineCount ?? 0);
-  const departTime = ctx?.departTime || "08:04";
-  const carNo = ctx?.car || ctx?.carNo || 5;
-  const doorNo = ctx?.door || ctx?.doorNo || 3;
-
-  if (otherCar >= 1) {
-    banner.dataset.tier = "1";
-    badge.textContent = "同号車マッチ";
-    main.textContent = `${departTime}発・${carNo}号車：ほか${otherCar}人が乗車中`;
-    sub.textContent = `${doorNo}番ドア付近の目安を表示中（着席保証なし）`;
-  } else if (otherSlot >= 1) {
-    banner.dataset.tier = "2";
-    badge.textContent = "朝帯へ拡大中";
-    main.textContent = `この号車はこれから｜小田急線・朝帯は${otherSlot}人`;
-    sub.textContent = `同便・同号車は集計拡大中（着席保証なし）`;
-  } else {
-    banner.dataset.tier = "3";
-    badge.textContent = "先駆け印籠";
-    main.textContent = "本日の小田急線・一番乗り（開拓者モード）";
-    sub.textContent = "※混雑・車両状況により着席を保証するものではありません";
-  }
-}
-
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbwIDHVPx2DnL7IqMLTtb7iHiO5NfUluLscyML3uD10Wj-kQpULKt5a4PVRe7Oq4mQ1h/exec';
-
-function getUserKey() {
-  let k = localStorage.getItem('sekitori_user_key');
-  if (!k) {
-    k = 'u_' + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem('sekitori_user_key', k);
-  }
-  return k;
-}
-
-function getTodayJst() {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
-}
-
-async function syncCheckinToGas(ctx) {
-  if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return;
-  const payload = {
-    action: 'checkin',
-    date: getTodayJst(),
-    slot: getTimeSlot(ctx.departTime || '08:04'),
-    lineId: ctx.lineId || 'odakyu_odawara',
-    departTime: ctx.departTime || '08:04',
-    carNo: ctx.carNo || 5,
-    doorNo: ctx.doorNo || 3,
-    userKey: getUserKey()
-  };
-  const res = await fetch(GAS_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json();
-  if (data.ok && data.counts) {
-    renderMatchBanner(ctx, data.counts);
-  }
-}
-
-async function sendVoteToGas(lineId) {
-  if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return;
-  const res = await fetch(GAS_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'vote', lineId, userKey: getUserKey() })
-  });
-  const data = await res.json();
-  return data.ok ? data.votes : null;
-}
-
-
   </script>
 </body>
 </html>
