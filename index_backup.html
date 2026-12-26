@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>席取印籠（小田急・朝通勤版）</title>
+  <style>
+    :root {
+      --bg-ink: #080c14;
+      --bg-indigo: #0e1a2e;
+      --surface: #122037;
+      --surface-elevated: #1a2d4b;
+      --border-gold: rgba(230, 195, 92, 0.34);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text-main: #f5f7fb;
+      --text-muted: #9eb0c9;
+      --gold: #e6c35c;
+      --gold-bright: #ffe89e;
+      --cyan: #38e8ff;
+      --cyan-soft: rgba(56, 232, 255, 0.16);
+      --gold-soft: rgba(230, 195, 92, 0.16);
+      --success: #34d399;
+      --danger: #fb7185;
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 10px;
+      --glow-lit: 0 0 36px rgba(230, 195, 92, 0.32), 0 0 72px rgba(56, 232, 255, 0.24);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, #1d365c 0%, var(--bg-indigo) 42%, var(--bg-ink) 100%);
+      color: var(--text-main);
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(18, 32, 55, 0.9);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.06em; color: var(--gold-bright); line-height: 1.25; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .status-badge {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .status-badge.is-active {
+      color: var(--bg-ink);
+      background: linear-gradient(135deg, var(--gold-bright), var(--cyan));
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(56, 232, 255, 0.35);
+    }
+
+    .context-bar {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .context-route { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .context-meta { font-size: 12px; color: var(--gold); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
+    .context-action { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--cyan); background: var(--cyan-soft); padding: 6px 10px; border-radius: var(--radius-sm); }
+
+    .incoming-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gold);
+      background: rgba(230, 195, 92, 0.16);
+    }
+
+    .car-match-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--cyan);
+      background: rgba(56, 232, 255, 0.14);
+    }
+
+    .inro-stage {
+      flex: 1;
+      min-height: 240px;
+      padding: 18px 16px;
+      background: radial-gradient(circle at 50% 45%, rgba(230, 195, 92, 0.12), transparent 64%), var(--surface);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+    }
+
+    .inro-stage.is-lit {
+      border-color: rgba(56, 232, 255, 0.78);
+      box-shadow: var(--glow-lit);
+      background: radial-gradient(circle at 50% 42%, rgba(56, 232, 255, 0.24), rgba(230, 195, 92, 0.15) 48%, var(--surface) 78%);
+    }
+
+    .aura-ring {
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(230, 195, 92, 0.35);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .inro-stage.is-lit .aura-ring { opacity: 1; animation: auraPulse 2.6s ease-in-out infinite; }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.45; border-color: rgba(230, 195, 92, 0.65); }
+      50% { transform: scale(1.18); opacity: 1; border-color: rgba(56, 232, 255, 0.9); }
+    }
+
+    .inro-svg { width: 156px; height: 156px; position: relative; z-index: 1; }
+    .inro-caption { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .inro-headline { font-size: 16px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold-bright); }
+
+    .serial-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(8, 12, 20, 0.75);
+      border: 1px solid rgba(56, 232, 255, 0.42);
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+    .serial-pill.is-idle { border-color: var(--border-subtle); color: var(--text-muted); font-weight: 500; }
+
+    .match-banner {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+    }
+    .match-badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #334155; color: #fff; }
+    .match-main { font-size: 13px; font-weight: 800; }
+    .match-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .match-banner[data-tier="1"] { background: rgba(230, 195, 92, 0.14); border-color: var(--gold); }
+    .match-banner[data-tier="1"] .match-badge { background: #b47b00; }
+    .match-banner[data-tier="2"] { background: rgba(56, 232, 255, 0.12); border-color: var(--cyan); }
+    .match-banner[data-tier="2"] .match-badge { background: #155e75; }
+    .match-banner[data-tier="3"] { background: rgba(52, 211, 153, 0.12); border-color: var(--success); }
+    .match-banner[data-tier="3"] .match-badge { background: #065f46; }
+
+    .action-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .action-btn.is-ready { color: var(--bg-ink); background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 58%, var(--cyan) 145%); }
+    .action-btn.is-buy { color: var(--bg-ink); background: linear-gradient(135deg, var(--cyan) 0%, var(--gold-bright) 100%); }
+    .action-btn.is-busy, .action-btn:disabled { color: var(--text-muted); background: var(--surface-elevated); border: 1px solid var(--border-subtle); cursor: not-allowed; opacity: 0.8; }
+
+    .footer-card {
+      padding: 13px;
+      background: rgba(18, 32, 55, 0.94);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .points-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .points-label { font-size: 12px; color: var(--text-muted); }
+    .points-right { display: flex; align-items: baseline; gap: 8px; }
+    .points-value { font-size: 20px; font-weight: 900; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+    .points-delta { font-size: 12px; font-weight: 800; color: var(--success); }
+    .points-delta.is-minus { color: var(--danger); }
+
+    .sub-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .ghost-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-ink);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .ghost-btn.is-accent { border-color: var(--border-gold); background: var(--gold-soft); color: var(--gold-bright); }
+    .ghost-btn.is-cyan { border-color: rgba(56, 232, 255, 0.45); background: var(--cyan-soft); color: var(--cyan); }
+    .ghost-btn.is-green { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.14); color: var(--success); }
+
+    .disclaimer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-muted); }
+    .reset-btn { background: transparent; border: 1px solid rgba(255, 255, 255, 0.16); color: var(--text-muted); border-radius: 6px; padding: 3px 8px; font-size: 10px; cursor: pointer; }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 14, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+      padding: 12px;
+    }
+    .sheet-backdrop.is-open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; }
+    .sheet-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--gold-bright); }
+    .close-btn { background: rgba(255, 255, 255, 0.09); border: none; color: var(--text-main); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .chip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .chip-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .chip-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .chip { padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-ink); color: var(--text-main); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+    .chip.is-selected { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-bright); }
+
+    .card-box, .route-card, .pack-card, .ledger-item {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-ink);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ledger-item { flex-direction: row; align-items: center; justify-content: space-between; }
+    .pack-card.is-popular { border-color: var(--gold); background: rgba(230, 195, 92, 0.08); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .code-display { font-size: 26px; font-weight: 900; letter-spacing: 0.24em; color: var(--cyan); text-align: center; padding: 8px; border-radius: var(--radius-sm); background: rgba(56, 232, 255, 0.08); border: 1px dashed rgba(56, 232, 255, 0.5); }
+    .code-input { width: 100%; padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-main); font-size: 16px; font-weight: 800; letter-spacing: 0.16em; text-align: center; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+    .status-pill.is-requested { background: rgba(230, 195, 92, 0.2); color: var(--gold-bright); }
+    .status-pill.is-agreed { background: rgba(52, 211, 153, 0.2); color: var(--success); }
+
+    .pill-btn, .vote-btn, .buy-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .vote-btn.is-voted { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--cyan)); border-radius: 999px; }
+
+    .ledger-reason { font-size: 13px; font-weight: 700; }
+    .ledger-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .ledger-delta { font-size: 14px; font-weight: 900; color: var(--success); font-variant-numeric: tabular-nums; }
+    .ledger-delta.is-minus { color: var(--danger); }
+
+    .notice-box { padding: 10px 12px; border-radius: var(--radius-sm); background: rgba(56, 232, 255, 0.08); border: 1px solid rgba(56, 232, 255, 0.28); font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(8, 12, 20, 0.96);
+      border: 1px solid var(--cyan);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-shell">
+    <header class="header">
+      <div>
+        <div class="brand-title">席取印籠</div>
+        <div id="lineHeaderLabel" class="brand-sub">小田急線・上り（朝通勤版）</div>
+      </div>
+      <div id="statusBadge" class="status-badge">待機中</div>
+    </header>
+
+    <button id="contextBar" class="context-bar" type="button">
+      <div>
+        <div id="contextRoute" class="context-route">急行｜町田 → 新宿</div>
+        <div id="contextMeta" class="context-meta">
+          <span>5号車</span><span>3番ドア</span><span>朝8時台想定</span>
+        </div>
+      </div>
+      <span class="context-action">変更</span>
+    </button>
+
+    <div id="incomingBanner" class="incoming-banner" role="alert">
+      <div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold-bright);">同号車から「譲ってほしい」が届いています</div>
+        <div id="incomingSub" style="font-size:11px;color:var(--text-main);margin-top:2px;">承認すると合意成立（完了で+15pt）</div>
+      </div>
+      <button id="quickApproveBtn" class="pill-btn" type="button">承認する</button>
+    </div>
+
+    <div id="carMatchBanner" class="car-match-banner" role="status" aria-live="polite">
+      <div>
+        <div id="carMatchTitle" style="font-size:13px;font-weight:800;color:var(--cyan);">同じ号車に他の利用者がいます</div>
+        <div id="carMatchSub" style="font-size:11px;color:var(--text-main);margin-top:2px;">譲り合い画面からリクエスト・承認ができます</div>
+      </div>
+      <button id="openHandoverFromBannerBtn" class="pill-btn" type="button">開く</button>
+    </div>
+
+    <section id="inroStage" class="inro-stage">
+      <div class="aura-ring" aria-hidden="true"></div>
+      <svg class="inro-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldGrad" x1="35" y1="20" x2="165" y2="180" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF0B8" />
+            <stop offset="50%" stop-color="#D4AF37" />
+            <stop offset="100%" stop-color="#8A6314" />
+          </linearGradient>
+        </defs>
+        <path d="M100 18 C82 18 76 34 86 44 L114 44 C124 34 118 18 100 18 Z" fill="url(#goldGrad)" />
+        <circle cx="100" cy="24" r="7" fill="#38E8FF" />
+        <rect x="46" y="44" width="108" height="132" rx="22" fill="#101B2E" stroke="url(#goldGrad)" stroke-width="5" />
+        <line id="inroSeam" x1="48" y1="96" x2="152" y2="96" stroke="#E6C35C" stroke-width="3" />
+        <circle id="inroMedallion" cx="100" cy="112" r="34" fill="#162844" stroke="url(#goldGrad)" stroke-width="3" />
+        <path d="M100 84 L124 112 L100 140 L76 112 Z" stroke="#E6C35C" stroke-width="2.5" fill="rgba(230,195,92,0.12)" />
+        <text x="100" y="120" text-anchor="middle" fill="#FFE89E" font-size="22" font-weight="900" font-family="serif">席</text>
+      </svg>
+      <div class="inro-caption">
+        <div id="inroHeadline" class="inro-headline">印籠は閉じています</div>
+        <div id="serialPill" class="serial-pill is-idle">1回につき10pt消費して発動します</div>
+      </div>
+    </section>
+
+    <div id="match-banner" class="match-banner" data-tier="3" role="status" aria-live="polite">
+      <span id="match-badge" class="match-badge">先駆け印籠</span>
+      <div>
+        <div id="match-main" class="match-main">本日の小田急線・一番乗り（開拓者モード）</div>
+        <div id="match-sub" class="match-sub">※混雑・車両状況により着席を保証するものではありません</div>
+      </div>
+    </div>
+
+    <button id="activateBtn" class="action-btn is-ready" type="button">
+      印籠をかざす（-10pt）
+    </button>
+
+    <footer class="footer-card">
+      <div class="points-row">
+        <span class="points-label">保有ポイント（発動：<span id="castCountValue">0</span>回）</span>
+        <div class="points-right">
+          <span id="pointsValue" class="points-value">保有：120pt</span>
+          <span id="pointsDelta" class="points-delta" hidden>-10pt</span>
+        </div>
+      </div>
+
+      <div class="sub-actions">
+        <button id="openHandoverBtn" class="ghost-btn is-green" type="button">譲り合い（+15pt）</button>
+        <button id="openReportBtn" class="ghost-btn is-cyan" type="button">混雑共有（+3pt）</button>
+        <button id="openBuyBtn" class="ghost-btn is-accent" type="button">ポイント購入</button>
+        <button id="openLedgerBtn" class="ghost-btn" type="button">履歴・投票</button>
+      </div>
+
+      <div class="disclaimer-row">
+        <span>※着席保証なし・双方が安全に合意のうえご利用ください</span>
+        <button id="nextDayResetBtn" class="reset-btn" type="button">状態リセット</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 乗車条件変更 -->
+  <div id="contextModal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title">乗車条件を変更</h2>
+        <button type="button" class="close-btn" data-close="contextModal">閉じる</button>
+      </div>
+      <div class="field-group"><div class="field-label">種別</div><div id="typeChips" class="chip-grid"></div></div>
+      <div class="field-group"><div class="field-label">乗車駅</div><div id="boardChips" class="chip-grid cols-4"></div></div>
+      <div class="field-group"><div class="field-label">降車駅</div><div id="alightChips" class="chip-grid cols-4"></div></div>
+      <div class="field-group"><div class="field-label">号車</div><div id="carChips" class="chip-grid cols-5"></div></div>
+      <div class="field-group"><div class="field-label">ドア位置</div><div id="doorChips" class="chip-grid cols-4"></div></div>
+      <button id="saveContextBtn" class="action-btn is-ready" type="button">この条件で保存</button>
+    </div>
+  </div>
+
+  <!-- 譲り合い合意（リクエスト→承認→確定） -->
+  <div id="handoverModal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title">席の譲り合い合意（+15pt）</h2>
+        <button type="button" class="close-btn" data-close="handoverModal">閉じる</button>
+      </div>
+      <div class="card-box">
+        <div class="row-between">
+          <div>
+            <strong>合意コード（有効3分）</strong>
+            <div id="handoverRoleLabel" class="field-label">状態を確認中…</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <span id="handoverStatusPill" class="status-pill">未取得</span>
+            <button id="issueCodeBtn" class="pill-btn" type="button">新規発行</button>
+          </div>
+        </div>
+        <div id="issuedCodeBox" class="code-display">----</div>
+        <div id="issuedCodeMeta" class="field-label">別端末・別タブと合意して完了します。</div>
+      </div>
+
+      <div class="card-box">
+        <input id="partnerCodeInput" class="code-input" type="text" maxlength="4" placeholder="4桁コード" />
+        <button id="requestAgreeBtn" class="action-btn is-buy" type="button">① 合意リクエストを送る（相手枠）</button>
+        <button id="approveAgreeBtn" class="action-btn is-ready" type="button">② 相手の合意を承認する（自分の枠）</button>
+        <button id="confirmHandoverBtn" class="action-btn is-ready" type="button">③ 着席完了を確定（+15pt）</button>
+      </div>
+      <div class="notice-box">
+        ※同一端末（同じ userKey）では合意リクエストできません。通常タブとシークレットタブ／別スマホでお試しください。
+      </div>
+    </div>
+  </div>
+
+  <!-- 混雑・ドア共有（1日2回まで +3pt） -->
+  <div id="reportModal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title">混雑・ドア状況の共有（+3pt）</h2>
+        <button type="button" class="close-btn" data-close="reportModal">閉じる</button>
+      </div>
+      <div class="field-label">本日の共有回数：<strong id="reportCountLabel">0 / 2回</strong></div>
+      <div class="chip-grid">
+        <button type="button" class="chip report-choice" data-status="空席あり">空席あり</button>
+        <button type="button" class="chip report-choice" data-status="ドア付近混雑">ドア付近混雑</button>
+        <button type="button" class="chip report-choice" data-status="降車予定あり">降車予定あり</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ポイント購入 -->
+  <div id="buyModal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title">ポイントを購入する</h2>
+        <button type="button" class="close-btn" data-close="buyModal">閉じる</button>
+      </div>
+      <div class="field-label">現在の残高：<strong id="buyModalBalance">120pt</strong>（印籠1回＝10pt消費）</div>
+      <div id="packList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="notice-box">
+        ※Web決済（Stripe Payment Link等）で売上を受け取る想定です。本番運用時はWebhook／GAS側で残高を検証・加算してください。
+      </div>
+    </div>
+  </div>
+
+  <!-- 履歴・投票 -->
+  <div id="ledgerModal" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title">次の路線に投票（初回+5pt）</h2>
+        <button type="button" class="close-btn" data-close="ledgerModal">閉じる</button>
+      </div>
+      <div id="voteList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <h3 class="sheet-title" style="font-size:14px;margin-top:6px;">ポイント台帳（履歴）</h3>
+      <div id="ledgerList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwIDHVPx2DnL7IqMLTtb7iHiO5NfUluLscyML3uD10Wj-kQpULKt5a4PVRe7Oq4mQ1h/exec';
+    const PAYMENT_LINKS = { pack_100: "", pack_350: "", pack_800: "" };
+
+    function getUserKey() {
+      let k = localStorage.getItem('sekitori_user_key');
+      if (!k) {
+        k = 'u_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('sekitori_user_key', k);
+      }
+      return k;
+    }
+
+    function getTodayJst() {
+      return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+    }
+
+    function getTimeSlot(departTime) {
+      const hour = departTime ? String(departTime).split(":")[0] : "08";
+      return `slot_${hour.padStart(2, "0")}`;
+    }
+
+    function renderMatchBanner(ctx, counts) {
+      const banner = document.getElementById("match-banner");
+      const badge = document.getElementById("match-badge");
+      const main = document.getElementById("match-main");
+      const sub = document.getElementById("match-sub");
+      if (!banner || !badge || !main || !sub) return;
+
+      const otherCar = Number(counts?.otherCarCount ?? 0);
+      const otherSlot = Number(counts?.otherSlotLineCount ?? 0);
+      const departTime = ctx?.departTime || "08:04";
+      const carNo = ctx?.car || ctx?.carNo || 5;
+      const doorNo = ctx?.door || ctx?.doorNo || 3;
+
+      if (otherCar >= 1) {
+        banner.dataset.tier = "1";
+        badge.textContent = "同号車マッチ";
+        main.textContent = `${departTime}発・${carNo}号車：ほか${otherCar}人が乗車中`;
+        sub.textContent = `${doorNo}番ドア付近で譲り合いコード照合が可能`;
+      } else if (otherSlot >= 1) {
+        banner.dataset.tier = "2";
+        badge.textContent = "朝帯へ拡大中";
+        main.textContent = `この号車はこれから｜小田急線・朝帯は${otherSlot}人`;
+        sub.textContent = "同便・同号車は集計拡大中（着席保証なし）";
+      } else {
+        banner.dataset.tier = "3";
+        badge.textContent = "先駆け印籠";
+        main.textContent = "本日の小田急線・一番乗り（開拓者モード）";
+        sub.textContent = "※混雑・車両状況により着席を保証するものではありません";
+      }
+    }
+
+    async function postGas(payload) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function getSummaryFromGas(ctx) {
+      if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return null;
+      const params = new URLSearchParams({
+        action: 'summary',
+        date: getTodayJst(),
+        lineId: ctx.lineId || 'odakyu_odawara',
+        slot: getTimeSlot(ctx.departTime || '08:04'),
+        departTime: ctx.departTime || '08:04',
+        carNo: String(ctx.car ?? ctx.carNo ?? 5),
+        userKey: getUserKey()
+      });
+      const res = await fetch(`${GAS_URL}?${params.toString()}`);
+      return res.json();
+    }
+
+    async function syncCheckinToGas(ctx) {
+      if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return null;
+      const data = await postGas({
+        action: 'checkin',
+        date: getTodayJst(),
+        slot: getTimeSlot(ctx.departTime || '08:04'),
+        lineId: ctx.lineId || 'odakyu_odawara',
+        departTime: ctx.departTime || '08:04',
+        carNo: ctx.carNo || 5,
+        doorNo: ctx.doorNo || 3,
+        userKey: getUserKey()
+      });
+      if (data.ok && data.counts) renderMatchBanner(ctx, data.counts);
+      return data;
+    }
+
+    async function sendVoteToGas(lineId) {
+      if (!GAS_URL.includes('/exec') || GAS_URL.includes('YOUR_DEPLOY_ID')) return null;
+      const data = await postGas({ action: 'vote', lineId, userKey: getUserKey() });
+      return data.ok ? data.votes : null;
+    }
+
+    (() => {
+      const MASTER = {
+        lineLabel: "小田急線・上り（朝通勤版）",
+        trainTypes: ["各駅停車", "急行", "快速急行"],
+        stations: ["町田", "登戸", "代々木上原", "新宿"],
+        cars: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        doors: [1, 2, 3, 4],
+        candidateThreshold: 50,
+        routes: [
+          { id: "chiyoda", name: "東京メトロ千代田線", note: "代々木上原から直通", votes: 38 },
+          { id: "yokohama", name: "JR横浜線", note: "町田で乗り換え需要", votes: 21 },
+          { id: "denentoshi", name: "東急田園都市線", note: "長距離×朝上りの混雑帯", votes: 14 },
+          { id: "keio", name: "京王線", note: "新宿エリアの通勤需要", votes: 9 }
+        ],
+        packs: [
+          { id: "pack_100", name: "お試しパック", points: 100, priceLabel: "¥120", note: "印籠10回分", popular: false },
+          { id: "pack_350", name: "通勤パック", points: 350, priceLabel: "¥380", note: "印籠35回分（人気）", popular: true },
+          { id: "pack_800", name: "定期券パック", points: 800, priceLabel: "¥780", note: "印籠80回分", popular: false }
+        ]
+      };
+
+      const STORAGE_KEY = "sekitori_inro_mvp_ja_v5";
+      const CAST_COST = 10;
+      const VOTE_REWARD = 5;
+      const REPORT_REWARD = 3;
+      const REPORT_DAILY_LIMIT = 2;
+
+      function nowLabel() {
+        const d = new Date();
+        return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+
+      function defaultState() {
+        return {
+          points: 120,
+          castCount: 0,
+          isLit: false,
+          serialBase: null,
+          votedRouteId: null,
+          voteBonusClaimed: false,
+          reportDate: getTodayJst(),
+          reportCount: 0,
+          routeVotes: Object.fromEntries(MASTER.routes.map((r) => [r.id, r.votes])),
+          context: { trainType: "急行", board: "町田", alight: "新宿", car: 5, door: 3, departTime: "08:04" },
+          ledger: [{ id: "init-1", reason: "初期登録ボーナス", delta: 120, createdAt: "事前付与" }]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            routeVotes: { ...base.routeVotes, ...(parsed.routeVotes || {}) },
+            context: { ...base.context, ...(parsed.context || {}) },
+            ledger: Array.isArray(parsed.ledger) && parsed.ledger.length ? parsed.ledger : base.ledger
+          };
+        } catch (_) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      let state = loadState();
+      let draftContext = { ...state.context };
+      let isSubmittingCast = false;
+      let isHandoverBusy = false;
+      let handoverOffer = { role: 'none', status: 'none', code: null, expiresAt: 0 };
+
+      function syncDailyReportCounter() {
+        const today = getTodayJst();
+        if (state.reportDate !== today) {
+          state.reportDate = today;
+          state.reportCount = 0;
+        }
+      }
+
+      function generateCode4() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+
+      function appendLedger(reason, delta) {
+        state.points = Math.max(0, state.points + delta);
+        state.ledger.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, reason, delta, createdAt: nowLabel() });
+        state.ledger = state.ledger.slice(0, 40);
+      }
+
+      function setDeltaBadge(delta) {
+        const el = document.getElementById("pointsDelta");
+        el.hidden = false;
+        el.textContent = delta < 0 ? `${delta}pt` : `+${delta}pt`;
+        el.classList.toggle("is-minus", delta < 0);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("is-visible");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("is-visible"), 2500);
+      }
+
+      function render() {
+        syncDailyReportCounter();
+        const canAfford = state.points >= CAST_COST;
+        document.getElementById("lineHeaderLabel").textContent = MASTER.lineLabel;
+
+        const badge = document.getElementById("statusBadge");
+        badge.textContent = state.isLit ? "光臨中" : (canAfford ? "発動可能" : "残高不足");
+        badge.classList.toggle("is-active", state.isLit);
+
+        document.getElementById("contextRoute").textContent = `${state.context.trainType}｜${state.context.board} → ${state.context.alight}`;
+        document.getElementById("contextMeta").innerHTML = `<span>${state.context.car}号車</span><span>${state.context.door}番ドア</span><span>朝8時台想定</span>`;
+
+        const stage = document.getElementById("inroStage");
+        stage.classList.toggle("is-lit", state.isLit);
+        document.getElementById("inroHeadline").textContent = state.isLit ? "席取印籠 光臨中" : "印籠は閉じています";
+        const pill = document.getElementById("serialPill");
+        pill.classList.toggle("is-idle", !state.isLit);
+        pill.textContent = state.isLit
+          ? `券面 #${state.serialBase || "A8F2"} ｜ 第${state.castCount}回発動`
+          : (canAfford ? `1回につき${CAST_COST}pt消費して発動します` : `残高不足（あと${CAST_COST - state.points}ptで購入可能）`);
+
+        const activateBtn = document.getElementById("activateBtn");
+        activateBtn.disabled = isSubmittingCast;
+        activateBtn.className = "action-btn " + (isSubmittingCast ? "is-busy" : (!canAfford ? "is-buy" : "is-ready"));
+        activateBtn.textContent = isSubmittingCast
+          ? "通信中…二重押し防止中"
+          : (!canAfford ? `残高不足：ポイントを購入する（必要${CAST_COST}pt）` : `印籠をかざす（-${CAST_COST}pt）`);
+
+        document.getElementById("castCountValue").textContent = String(state.castCount || 0);
+        document.getElementById("pointsValue").textContent = `保有：${state.points}pt`;
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add("is-open"); }
+      function closeModal(id) { document.getElementById(id).classList.remove("is-open"); }
+
+      document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => closeModal(btn.dataset.close)));
+      document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("is-open"); });
+      });
+
+      document.getElementById("activateBtn").addEventListener("click", async () => {
+        if (isSubmittingCast) return;
+        if (state.points < CAST_COST) {
+          renderBuyModal();
+          openModal("buyModal");
+          showToast("ポイント不足のため購入画面を開きました");
+          return;
+        }
+        isSubmittingCast = true;
+        render();
+        try {
+          await syncCheckinToGas({
+            lineId: "odakyu_odawara",
+            departTime: state.context.departTime || "08:04",
+            car: state.context.car,
+            door: state.context.door,
+            carNo: state.context.car,
+            doorNo: state.context.door
+          });
+          state.isLit = true;
+          state.castCount = (state.castCount || 0) + 1;
+          state.serialBase = generateCode4();
+          appendLedger(`印籠発動（${state.context.trainType}・${state.context.car}号車）`, -CAST_COST);
+          saveState();
+          setDeltaBadge(-CAST_COST);
+          showToast(`印籠を発動しました（-${CAST_COST}pt）`);
+        } catch (_) {
+          showToast("通信に失敗しました。残高は減算されていません");
+        } finally {
+          isSubmittingCast = false;
+          render();
+        }
+      });
+
+      function renderHandoverUi() {
+        const box = document.getElementById("issuedCodeBox");
+        const meta = document.getElementById("issuedCodeMeta");
+        const roleLabel = document.getElementById("handoverRoleLabel");
+        const pill = document.getElementById("handoverStatusPill");
+        const input = document.getElementById("partnerCodeInput");
+        const reqBtn = document.getElementById("requestAgreeBtn");
+        const appBtn = document.getElementById("approveAgreeBtn");
+        const cfmBtn = document.getElementById("confirmHandoverBtn");
+
+        const code = handoverOffer.code || "";
+        const status = handoverOffer.status || "none";
+        const role = handoverOffer.role || "none";
+
+        box.textContent = code || "----";
+        if (code && !input.value) input.value = code;
+
+        pill.className = "status-pill" + (status === "requested" ? " is-requested" : (status === "agreed" ? " is-agreed" : ""));
+        pill.textContent =
+          status === "open" ? "募集中" :
+          status === "requested" ? "承認待ち" :
+          status === "agreed" ? "合意済み" : "未取得";
+
+        roleLabel.textContent =
+          role === "publisher" ? "あなたの譲る枠" :
+          role === "seeker" ? "相手の譲る枠（または申請中）" : "有効な枠なし";
+
+        if (code && handoverOffer.expiresAt) {
+          const remSec = Math.max(0, Math.ceil((handoverOffer.expiresAt - Date.now()) / 1000));
+          meta.textContent = `有効残り約${remSec}秒（${state.context.car}号車・${state.context.door}番ドア）`;
+        } else {
+          meta.textContent = "「新規発行」で枠を出すか、別端末で発行された枠を確認してください。";
+        }
+
+        reqBtn.disabled = isHandoverBusy || !code || role === "publisher" || status !== "open";
+        appBtn.disabled = isHandoverBusy || !code || role !== "publisher" || status !== "requested";
+        cfmBtn.disabled = isHandoverBusy || !code || status !== "agreed";
+      }
+
+      function updateCarMatchBanner(otherCarCount, hasIncomingRequest) {
+        const carBanner = document.getElementById("carMatchBanner");
+        const title = document.getElementById("carMatchTitle");
+        const sub = document.getElementById("carMatchSub");
+        if (!carBanner) return;
+        if (hasIncomingRequest) {
+          carBanner.style.display = "none";
+          return;
+        }
+        if (Number(otherCarCount) >= 1) {
+          carBanner.style.display = "flex";
+          if (title) title.textContent = `同じ${state.context.car}号車にほか${otherCarCount}人がいます`;
+          if (sub) sub.textContent = "譲り合い画面からリクエスト・承認ができます";
+        } else {
+          carBanner.style.display = "none";
+        }
+      }
+
+      async function pollOfferSilent() {
+        if (!GAS_URL.includes("/exec") || isHandoverBusy) return;
+        let hasIncomingRequest = false;
+        try {
+          const data = await postGas({
+            action: "get_handover_offer",
+            date: getTodayJst(),
+            slot: getTimeSlot(state.context.departTime || "08:04"),
+            lineId: "odakyu_odawara",
+            carNo: state.context.car,
+            userKey: getUserKey()
+          });
+          if (data && data.ok) {
+            handoverOffer = {
+              role: data.role || "none",
+              status: data.status || "none",
+              code: data.code || null,
+              expiresAt: Number(data.expiresAt || 0)
+            };
+            const banner = document.getElementById("incomingBanner");
+            hasIncomingRequest = handoverOffer.role === "publisher" && handoverOffer.status === "requested";
+            if
