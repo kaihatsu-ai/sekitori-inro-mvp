@@ -446,9 +446,9 @@
       <div class="aura-ring" aria-hidden="true"></div>
       <svg class="inro-svg" viewBox="0 0 260 200" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="capyBody" x1="65" y1="35" x2="195" y2="165" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#F3D6B3" />
-            <stop offset="100%" stop-color="#D7A777" />
+          <linearGradient id="capyBody" x1="72" y1="36" x2="188" y2="164" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F2D4B0" />
+            <stop offset="100%" stop-color="#CFA072" />
           </linearGradient>
           <linearGradient id="litGlow" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#FEF08A" />
@@ -458,52 +458,52 @@
         </defs>
 
         <!-- 座布団 -->
-        <ellipse cx="130" cy="166" rx="76" ry="18" fill="#FCE7F3" stroke="#E8B4CE" stroke-width="2.5" />
-        <path d="M68 166 Q130 176 192 166" stroke="#F472B6" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.55" />
+        <ellipse cx="130" cy="168" rx="74" ry="16" fill="#FCE7F3" stroke="#E8B4CE" stroke-width="2.5" />
 
-        <!-- 印籠の紐・房 -->
-        <path d="M92 64 Q56 105 42 156" stroke="#E9D5FF" stroke-width="5" stroke-linecap="round" />
-        <path d="M168 64 Q204 105 218 156" stroke="#E9D5FF" stroke-width="5" stroke-linecap="round" />
-        <circle cx="42" cy="158" r="7" fill="#F9A8D4" />
-        <circle cx="218" cy="158" r="7" fill="#F9A8D4" />
+        <!-- 印籠の紐・房（左右に垂らす） -->
+        <path d="M84 62 Q58 106 46 154" stroke="#E9D5FF" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M176 62 Q202 106 214 154" stroke="#E9D5FF" stroke-width="4.5" stroke-linecap="round" />
+        <rect x="40" y="152" width="12" height="16" rx="5" fill="#F9A8D4" />
+        <rect x="208" y="152" width="12" height="16" rx="5" fill="#F9A8D4" />
 
-        <!-- カピバラ印籠本体 -->
-        <rect x="74" y="42" width="112" height="118" rx="44" fill="url(#capyBody)" stroke="#8B6343" stroke-width="3" />
-        <circle id="inroAura" cx="130" cy="116" r="42" fill="url(#litGlow)" opacity="0" />
+        <!-- カピバラ印籠本体（角丸の箱型＋蓋の合わせ目） -->
+        <rect x="78" y="42" width="104" height="118" rx="28" fill="url(#capyBody)" stroke="#7C5638" stroke-width="3" />
+        <path d="M80 98 L180 98" stroke="#7C5638" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.65" />
+        <circle id="inroAura" cx="130" cy="126" r="36" fill="url(#litGlow)" opacity="0" />
 
-        <!-- 耳＆ゆず -->
-        <ellipse cx="88" cy="48" rx="14" ry="11" fill="#CFA072" stroke="#8B6343" stroke-width="2.5" />
-        <ellipse cx="172" cy="48" rx="14" ry="11" fill="#CFA072" stroke="#8B6343" stroke-width="2.5" />
-        <circle cx="130" cy="34" r="14" fill="#FB923C" stroke="#C2410C" stroke-width="2" />
-        <path d="M130 20 Q138 12 144 18" stroke="#16A34A" stroke-width="3" stroke-linecap="round" />
-        <circle cx="148" cy="42" r="7" fill="#FBCFE8" />
-        <circle cx="148" cy="42" r="2.5" fill="#FEF08A" />
+        <!-- 小さな丸耳（頭頂部寄り・犬の垂れ耳感をなくす） -->
+        <circle cx="96" cy="40" r="9.5" fill="#CFA072" stroke="#7C5638" stroke-width="2.5" />
+        <circle cx="164" cy="40" r="9.5" fill="#CFA072" stroke="#7C5638" stroke-width="2.5" />
+
+        <!-- ゆず＆お花 -->
+        <circle cx="130" cy="33" r="12" fill="#FB923C" stroke="#C2410C" stroke-width="2" />
+        <path d="M130 21 Q137 14 142 19" stroke="#16A34A" stroke-width="2.8" stroke-linecap="round" />
+        <circle cx="151" cy="44" r="6" fill="#FBCFE8" />
+        <circle cx="151" cy="44" r="2.2" fill="#FEF08A" />
+
+        <!-- カピバラらしい四角いマズル（口元） -->
+        <rect x="108" y="69" width="44" height="24" rx="11" fill="#C48F61" opacity="0.7" />
+        <rect x="122" y="69" width="16" height="10" rx="4.5" fill="#5C3D28" />
 
         <!-- 顔（待機：ぐで〜っと眠り / 発動：ぱっちり光臨） -->
         <g id="faceIdle">
-          <path d="M98 76 Q105 81 112 76" stroke="#4A3525" stroke-width="3" stroke-linecap="round" />
-          <path d="M148 76 Q155 81 162 76" stroke="#4A3525" stroke-width="3" stroke-linecap="round" />
-          <path d="M124 94 Q130 100 136 94" stroke="#4A3525" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M97 67 Q103 71 109 67" stroke="#4A3525" stroke-width="2.8" stroke-linecap="round" />
+          <path d="M151 67 Q157 71 163 67" stroke="#4A3525" stroke-width="2.8" stroke-linecap="round" />
+          <path d="M121 86 Q130 91 139 86" stroke="#4A3525" stroke-width="2.4" stroke-linecap="round" />
         </g>
         <g id="faceLit" opacity="0">
-          <circle cx="105" cy="75" r="6.5" fill="#3B2518" />
-          <circle cx="103" cy="72.5" r="2.2" fill="#fff" />
-          <circle cx="155" cy="75" r="6.5" fill="#3B2518" />
-          <circle cx="153" cy="72.5" r="2.2" fill="#fff" />
-          <path d="M121 94 Q130 104 139 94" stroke="#4A3525" stroke-width="3" stroke-linecap="round" />
+          <circle cx="103" cy="66" r="5.5" fill="#3B2518" />
+          <circle cx="101.2" cy="64" r="2" fill="#fff" />
+          <circle cx="157" cy="66" r="5.5" fill="#3B2518" />
+          <circle cx="155.2" cy="64" r="2" fill="#fff" />
+          <path d="M119 85 Q130 94 141 85" stroke="#4A3525" stroke-width="2.8" stroke-linecap="round" />
         </g>
-        <ellipse cx="130" cy="84" rx="18" ry="11" fill="#C48F61" opacity="0.55" />
-        <ellipse cx="130" cy="81" rx="8" ry="5.5" fill="#5C3D28" />
-        <ellipse cx="92" cy="88" rx="9" ry="5" fill="#F9A8D4" opacity="0.65" />
-        <ellipse cx="168" cy="88" rx="9" ry="5" fill="#F9A8D4" opacity="0.65" />
+        <ellipse cx="94" cy="77" rx="7.5" ry="4.5" fill="#F9A8D4" opacity="0.65" />
+        <ellipse cx="166" cy="77" rx="7.5" ry="4.5" fill="#F9A8D4" opacity="0.65" />
 
         <!-- 席メダル -->
-        <circle cx="130" cy="126" r="22" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5" />
-        <text x="130" y="134" text-anchor="middle" fill="#B45309" font-size="20" font-weight="900">席</text>
-
-        <!-- 手足 -->
-        <ellipse cx="86" cy="150" rx="12" ry="9" fill="#CFA072" stroke="#8B6343" stroke-width="2.5" />
-        <ellipse cx="174" cy="150" rx="12" ry="9" fill="#CFA072" stroke="#8B6343" stroke-width="2.5" />
+        <circle cx="130" cy="128" r="22" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5" />
+        <text x="130" y="136" text-anchor="middle" fill="#B45309" font-size="20" font-weight="900">席</text>
 
         <!-- きらきら装飾 -->
         <g id="sparkleGroup" opacity="0.35">
