@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -683,6 +682,7 @@
       const STORAGE_KEY = "sekitori_inro_mvp_ja_v5";
       const CAST_COST = 10;
       const VOTE_REWARD = 5;
+      const HANDOVER_REWARD = 15;
       const REPORT_REWARD = 3;
       const REPORT_DAILY_LIMIT = 2;
 
@@ -733,7 +733,7 @@
       let draftContext = { ...state.context };
       let isSubmittingCast = false;
       let isHandoverBusy = false;
-      let handoverOffer = { role: 'none', status: 'none', code: null, expiresAt: 0 };
+      let handoverOffer = { role: "none", status: "none", code: null, expiresAt: 0 };
 
       function syncDailyReportCounter() {
         const today = getTodayJst();
@@ -809,6 +809,53 @@
       document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => closeModal(btn.dataset.close)));
       document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
         backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("is-open"); });
+      });
+
+      function renderChipGroup(containerId, items, selectedVal, onSelect) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = "";
+        items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (item === selectedVal ? " is-selected" : "");
+          btn.textContent = containerId === "carChips" ? `${item}号車` : containerId === "doorChips" ? `${item}番` : String(item);
+          btn.addEventListener("click", () => onSelect(item));
+          el.appendChild(btn);
+        });
+      }
+
+      function renderContextModal() {
+        renderChipGroup("typeChips", MASTER.trainTypes, draftContext.trainType, (v) => { draftContext.trainType = v; renderContextModal(); });
+        renderChipGroup("boardChips", MASTER.stations, draftContext.board, (v) => { draftContext.board = v; renderContextModal(); });
+        renderChipGroup("alightChips", MASTER.stations, draftContext.alight, (v) => { draftContext.alight = v; renderContextModal(); });
+        renderChipGroup("carChips", MASTER.cars, draftContext.car, (v) => { draftContext.car = v; renderContextModal(); });
+        renderChipGroup("doorChips", MASTER.doors, draftContext.door, (v) => { draftContext.door = v; renderContextModal(); });
+      }
+
+      document.getElementById("contextBar").addEventListener("click", () => {
+        draftContext = { ...state.context };
+        renderContextModal();
+        openModal("contextModal");
+      });
+
+      document.getElementById("saveContextBtn").addEventListener("click", async () => {
+        state.context = { ...draftContext };
+        saveState();
+        render();
+        closeModal("contextModal");
+        showToast("乗車条件を保存しました");
+        try {
+          await syncCheckinToGas({
+            lineId: "odakyu_odawara",
+            departTime: state.context.departTime || "08:04",
+            car: state.context.car,
+            door: state.context.door,
+            carNo: state.context.car,
+            doorNo: state.context.door
+          });
+          await pollOfferSilent();
+        } catch (_) {}
       });
 
       document.getElementById("activateBtn").addEventListener("click", async () => {
@@ -927,42 +974,269 @@
               banner.style.display = hasIncomingRequest ? "flex" : "none";
             }
           }
+          const summary = await getSummaryFromGas({
+            lineId: "odakyu_odawara",
+            departTime: state.context.departTime || "08:04",
+            car: state.context.car,
+            door: state.context.door
+          });
+          if (summary && summary.ok && summary.counts) {
+            renderMatchBanner(state.context, summary.counts);
+            updateCarMatchBanner(summary.counts.otherCarCount, hasIncomingRequest);
+          }
         } catch (_) {}
+        renderHandoverUi();
       }
 
-      document.getElementById("contextBar").addEventListener("click", () => {
-        draftContext = { ...state.context };
-        openModal("contextModal");
-      });
+      async function runHandoverAction(action, extra = {}) {
+        if (isHandoverBusy) return;
+        isHandoverBusy = true;
+        renderHandoverUi();
+        try {
+          const data = await postGas({
+            action,
+            date: getTodayJst(),
+            slot: getTimeSlot(state.context.departTime || "08:04"),
+            lineId: "odakyu_odawara",
+            carNo: state.context.car,
+            doorNo: state.context.door,
+            userKey: getUserKey(),
+            ...extra
+          });
+          if (!data || !data.ok) {
+            showToast(data?.error || "処理に失敗しました");
+            return;
+          }
+          if (data.offer) {
+            handoverOffer = {
+              role: data.offer.role || "none",
+              status: data.offer.status || "none",
+              code: data.offer.code || null,
+              expiresAt: Number(data.offer.expiresAt || 0)
+            };
+          }
+          if (action === "issue_handover_code") {
+            const code = data.code || handoverOffer.code || generateCode4();
+            handoverOffer = {
+              role: "publisher",
+              status: "open",
+              code,
+              expiresAt: Number(data.expiresAt || Date.now() + 180000)
+            };
+            document.getElementById("partnerCodeInput").value = code;
+            showToast(`合意コード ${code} を発行しました`);
+          } else if (action === "request_handover_agree") {
+            handoverOffer.status = "requested";
+            showToast("合意リクエストを送りました");
+          } else if (action === "approve_handover_agree") {
+            handoverOffer.status = "agreed";
+            document.getElementById("incomingBanner").style.display = "none";
+            showToast("合意を承認しました");
+          } else if (action === "confirm_handover") {
+            appendLedger(`譲り合い完了（${state.context.car}号車）`, HANDOVER_REWARD);
+            saveState();
+            setDeltaBadge(HANDOVER_REWARD);
+            handoverOffer = { role: "none", status: "none", code: null, expiresAt: 0 };
+            document.getElementById("partnerCodeInput").value = "";
+            showToast(`着席完了を確定しました（+${HANDOVER_REWARD}pt）`);
+          }
+        } catch (_) {
+          showToast("通信に失敗しました");
+        } finally {
+          isHandoverBusy = false;
+          render();
+          renderHandoverUi();
+        }
+      }
 
-      document.getElementById("openHandoverBtn").addEventListener("click", () => {
+      document.getElementById("openHandoverBtn").addEventListener("click", async () => {
         renderHandoverUi();
         openModal("handoverModal");
+        await pollOfferSilent();
+      });
+
+      document.getElementById("openHandoverFromBannerBtn").addEventListener("click", async () => {
+        renderHandoverUi();
+        openModal("handoverModal");
+        await pollOfferSilent();
+      });
+
+      document.getElementById("quickApproveBtn").addEventListener("click", async () => {
+        await runHandoverAction("approve_handover_agree", { code: handoverOffer.code });
+      });
+
+      document.getElementById("issueCodeBtn").addEventListener("click", async () => {
+        await runHandoverAction("issue_handover_code");
+      });
+
+      document.getElementById("requestAgreeBtn").addEventListener("click", async () => {
+        const code = String(document.getElementById("partnerCodeInput").value || "").trim().toUpperCase();
+        if (!code) {
+          showToast("4桁コードを入力してください");
+          return;
+        }
+        await runHandoverAction("request_handover_agree", { code });
+      });
+
+      document.getElementById("approveAgreeBtn").addEventListener("click", async () => {
+        const code = String(document.getElementById("partnerCodeInput").value || handoverOffer.code || "").trim().toUpperCase();
+        await runHandoverAction("approve_handover_agree", { code });
+      });
+
+      document.getElementById("confirmHandoverBtn").addEventListener("click", async () => {
+        const code = String(document.getElementById("partnerCodeInput").value || handoverOffer.code || "").trim().toUpperCase();
+        await runHandoverAction("confirm_handover", { code });
       });
 
       document.getElementById("openReportBtn").addEventListener("click", () => {
+        syncDailyReportCounter();
         document.getElementById("reportCountLabel").textContent = `${state.reportCount} / ${REPORT_DAILY_LIMIT}回`;
         openModal("reportModal");
       });
 
-      document.getElementById("openBuyBtn").addEventListener("click", () => {
+      document.querySelectorAll(".report-choice").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          syncDailyReportCounter();
+          if (state.reportCount >= REPORT_DAILY_LIMIT) {
+            showToast("本日の共有上限（2回）に達しています");
+            return;
+          }
+          const status = btn.dataset.status || "混雑共有";
+          state.reportCount += 1;
+          appendLedger(`混雑共有：${status}（${state.context.car}号車）`, REPORT_REWARD);
+          saveState();
+          setDeltaBadge(REPORT_REWARD);
+          render();
+          closeModal("reportModal");
+          showToast(`共有ありがとうございます（+${REPORT_REWARD}pt）`);
+        });
+      });
+
+      function renderBuyModal() {
         document.getElementById("buyModalBalance").textContent = `${state.points}pt`;
+        const list = document.getElementById("packList");
+        list.innerHTML = "";
+        MASTER.packs.forEach((pack) => {
+          const card = document.createElement("div");
+          card.className = "pack-card" + (pack.popular ? " is-popular" : "");
+          const link = PAYMENT_LINKS[pack.id];
+          card.innerHTML = `
+            <div class="row-between">
+              <div>
+                <strong>${pack.name}（${pack.points}pt）</strong>
+                <div class="field-label">${pack.note}</div>
+              </div>
+              <button type="button" class="buy-btn">${pack.priceLabel}</button>
+            </div>
+          `;
+          card.querySelector(".buy-btn").addEventListener("click", () => {
+            if (link) {
+              window.open(link, "_blank", "noopener,noreferrer");
+              return;
+            }
+            appendLedger(`ポイント購入（${pack.name}・テスト付与）`, pack.points);
+            saveState();
+            setDeltaBadge(pack.points);
+            render();
+            renderBuyModal();
+            showToast(`${pack.points}pt を追加しました（テスト）`);
+          });
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById("openBuyBtn").addEventListener("click", () => {
+        renderBuyModal();
         openModal("buyModal");
       });
 
+      function renderLedgerModal() {
+        const voteList = document.getElementById("voteList");
+        const maxVotes = Math.max(MASTER.candidateThreshold, ...MASTER.routes.map((r) => Number(state.routeVotes[r.id] ?? r.votes)));
+        voteList.innerHTML = "";
+        MASTER.routes.forEach((route) => {
+          const count = Number(state.routeVotes[route.id] ?? route.votes);
+          const voted = state.votedRouteId === route.id;
+          const pct = Math.min(100, Math.round((count / maxVotes) * 100));
+          const card = document.createElement("div");
+          card.className = "route-card";
+          card.innerHTML = `
+            <div class="row-between">
+              <div>
+                <strong>${route.name}</strong>
+                <div class="field-label">${route.note}（${count}票）</div>
+              </div>
+              <button type="button" class="vote-btn ${voted ? "is-voted" : ""}">${voted ? "投票済み" : "投票"}</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          `;
+          card.querySelector(".vote-btn").addEventListener("click", async () => {
+            if (state.votedRouteId === route.id) {
+              showToast("すでにこの路線に投票済みです");
+              return;
+            }
+            state.routeVotes[route.id] = count + 1;
+            state.votedRouteId = route.id;
+            if (!state.voteBonusClaimed) {
+              state.voteBonusClaimed = true;
+              appendLedger(`路線投票ボーナス（${route.name}）`, VOTE_REWARD);
+              setDeltaBadge(VOTE_REWARD);
+              showToast(`投票完了！初回ボーナス +${VOTE_REWARD}pt`);
+            } else {
+              showToast("投票を記録しました");
+            }
+            saveState();
+            render();
+            renderLedgerModal();
+            try {
+              const serverVotes = await sendVoteToGas(route.id);
+              if (serverVotes && typeof serverVotes === "object") {
+                state.routeVotes = { ...state.routeVotes, ...serverVotes };
+                saveState();
+                renderLedgerModal();
+              }
+            } catch (_) {}
+          });
+          voteList.appendChild(card);
+        });
+
+        const ledgerList = document.getElementById("ledgerList");
+        ledgerList.innerHTML = "";
+        state.ledger.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "ledger-item";
+          const minus = Number(item.delta) < 0;
+          row.innerHTML = `
+            <div>
+              <div class="ledger-reason">${item.reason}</div>
+              <div class="ledger-time">${item.createdAt}</div>
+            </div>
+            <div class="ledger-delta ${minus ? "is-minus" : ""}">${minus ? item.delta : `+${item.delta}`}pt</div>
+          `;
+          ledgerList.appendChild(row);
+        });
+      }
+
       document.getElementById("openLedgerBtn").addEventListener("click", () => {
+        renderLedgerModal();
         openModal("ledgerModal");
       });
 
       document.getElementById("nextDayResetBtn").addEventListener("click", () => {
         localStorage.removeItem(STORAGE_KEY);
         state = defaultState();
+        draftContext = { ...state.context };
+        handoverOffer = { role: "none", status: "none", code: null, expiresAt: 0 };
         saveState();
         render();
+        renderHandoverUi();
         showToast("状態をリセットしました");
       });
 
       render();
+      renderHandoverUi();
+      pollOfferSilent();
+      setInterval(pollOfferSilent, 20000);
     })();
   </script>
 </body>
