@@ -3,28 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>席取印籠（小田急・朝通勤版）</title>
+  <title>席取パス（小田急・朝通勤版）</title>
   <style>
     :root {
-      --bg-ink: #080c14;
-      --bg-indigo: #0e1a2e;
-      --surface: #122037;
-      --surface-elevated: #1a2d4b;
-      --border-gold: rgba(230, 195, 92, 0.34);
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --text-main: #f5f7fb;
-      --text-muted: #9eb0c9;
-      --gold: #e6c35c;
-      --gold-bright: #ffe89e;
-      --cyan: #38e8ff;
-      --cyan-soft: rgba(56, 232, 255, 0.16);
-      --gold-soft: rgba(230, 195, 92, 0.16);
-      --success: #34d399;
-      --danger: #fb7185;
-      --radius-lg: 22px;
-      --radius-md: 15px;
-      --radius-sm: 10px;
-      --glow-lit: 0 0 36px rgba(230, 195, 92, 0.32), 0 0 72px rgba(56, 232, 255, 0.24);
+      --bg-top: #ffd6e0;
+      --bg-mid: #e6dcff;
+      --bg-ink: #dfefff;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-elevated: #f3f0ff;
+      --border-accent: rgba(244, 143, 177, 0.45);
+      --border-subtle: rgba(74, 68, 108, 0.14);
+      --text-main: #2d2942;
+      --text-muted: #6c6687;
+      --rose: #f472b6;
+      --rose-soft: rgba(244, 114, 182, 0.16);
+      --lavender: #8b5cf6;
+      --sky-soft: rgba(56, 189, 248, 0.18);
+      --sky-strong: #0284c7;
+      --success: #059669;
+      --danger: #e11d48;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+      --glow-lit: 0 12px 34px rgba(244, 114, 182, 0.28), 0 0 0 2px rgba(139, 92, 246, 0.35);
     }
 
     *, *::before, *::after {
@@ -37,7 +38,9 @@
       padding: 0;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 50% 0%, #1d365c 0%, var(--bg-indigo) 42%, var(--bg-ink) 100%);
+        radial-gradient(circle at 20% 0%, var(--bg-top) 0%, transparent 48%),
+        radial-gradient(circle at 85% 15%, var(--bg-mid) 0%, transparent 52%),
+        linear-gradient(180deg, #fff5f7 0%, var(--bg-ink) 100%);
       color: var(--text-main);
       font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
       display: flex;
@@ -61,13 +64,14 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 14px;
-      background: rgba(18, 32, 55, 0.9);
-      border: 1px solid var(--border-gold);
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
       border-radius: var(--radius-md);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(124, 92, 168, 0.08);
     }
 
-    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.06em; color: var(--gold-bright); line-height: 1.25; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-main); line-height: 1.25; }
     .brand-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
     .status-badge {
@@ -77,15 +81,15 @@
       padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.75);
       color: var(--text-muted);
     }
 
     .status-badge.is-active {
-      color: var(--bg-ink);
-      background: linear-gradient(135deg, var(--gold-bright), var(--cyan));
+      color: #fff;
+      background: linear-gradient(135deg, var(--rose), var(--lavender));
       border-color: transparent;
-      box-shadow: 0 0 14px rgba(56, 232, 255, 0.35);
+      box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);
     }
 
     .context-bar {
@@ -104,8 +108,8 @@
     }
 
     .context-route { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .context-meta { font-size: 12px; color: var(--gold); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
-    .context-action { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--cyan); background: var(--cyan-soft); padding: 6px 10px; border-radius: var(--radius-sm); }
+    .context-meta { font-size: 12px; color: var(--lavender); font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
+    .context-action { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--sky-strong); background: var(--sky-soft); padding: 6px 10px; border-radius: var(--radius-sm); }
 
     .incoming-banner {
       display: none;
@@ -114,8 +118,8 @@
       gap: 10px;
       padding: 11px 14px;
       border-radius: var(--radius-md);
-      border: 1px solid var(--gold);
-      background: rgba(230, 195, 92, 0.16);
+      border: 1px solid var(--rose);
+      background: rgba(255, 240, 246, 0.95);
     }
 
     .car-match-banner {
@@ -125,16 +129,17 @@
       gap: 10px;
       padding: 11px 14px;
       border-radius: var(--radius-md);
-      border: 1px solid var(--cyan);
-      background: rgba(56, 232, 255, 0.14);
+      border: 1px solid var(--sky-strong);
+      background: rgba(240, 249, 255, 0.95);
     }
 
-    .inro-stage {
+    .pass-stage {
       flex: 1;
       min-height: 240px;
       padding: 18px 16px;
-      background: radial-gradient(circle at 50% 45%, rgba(230, 195, 92, 0.12), transparent 64%), var(--surface);
-      border: 1px solid var(--border-gold);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.92), rgba(255, 244, 248, 0.72) 70%);
+      border: 1px solid var(--border-accent);
       border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
@@ -143,47 +148,49 @@
       gap: 12px;
       position: relative;
       overflow: hidden;
-      transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+      box-shadow: 0 10px 26px rgba(124, 92, 168, 0.1);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
     }
 
-    .inro-stage.is-lit {
-      border-color: rgba(56, 232, 255, 0.78);
+    .pass-stage.is-lit {
+      border-color: var(--lavender);
       box-shadow: var(--glow-lit);
-      background: radial-gradient(circle at 50% 42%, rgba(56, 232, 255, 0.24), rgba(230, 195, 92, 0.15) 48%, var(--surface) 78%);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.98), rgba(237, 233, 254, 0.85) 72%);
     }
 
     .aura-ring {
       position: absolute;
-      width: 196px;
-      height: 196px;
+      width: 190px;
+      height: 190px;
       border-radius: 50%;
-      border: 1.5px solid rgba(230, 195, 92, 0.35);
+      border: 2px dashed rgba(244, 114, 182, 0.45);
       pointer-events: none;
       opacity: 0;
     }
 
-    .inro-stage.is-lit .aura-ring { opacity: 1; animation: auraPulse 2.6s ease-in-out infinite; }
+    .pass-stage.is-lit .aura-ring { opacity: 1; animation: auraPulse 2.4s ease-in-out infinite; }
 
     @keyframes auraPulse {
-      0%, 100% { transform: scale(0.92); opacity: 0.45; border-color: rgba(230, 195, 92, 0.65); }
-      50% { transform: scale(1.18); opacity: 1; border-color: rgba(56, 232, 255, 0.9); }
+      0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.55; }
+      50% { transform: scale(1.12) rotate(12deg); opacity: 1; }
     }
 
-    .inro-svg { width: 156px; height: 156px; position: relative; z-index: 1; }
-    .inro-caption { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .inro-headline { font-size: 16px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold-bright); }
+    .pass-svg { width: 176px; height: 146px; position: relative; z-index: 1; }
+    .pass-caption { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .pass-headline { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-main); }
 
     .serial-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      background: rgba(8, 12, 20, 0.75);
-      border: 1px solid rgba(56, 232, 255, 0.42);
-      color: var(--cyan);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(139, 92, 246, 0.42);
+      color: var(--lavender);
       font-variant-numeric: tabular-nums;
     }
     .serial-pill.is-idle { border-color: var(--border-subtle); color: var(--text-muted); font-weight: 500; }
@@ -197,15 +204,15 @@
       border: 1px solid var(--border-subtle);
       background: var(--surface);
     }
-    .match-badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #334155; color: #fff; }
+    .match-badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #94a3b8; color: #fff; }
     .match-main { font-size: 13px; font-weight: 800; }
     .match-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-    .match-banner[data-tier="1"] { background: rgba(230, 195, 92, 0.14); border-color: var(--gold); }
-    .match-banner[data-tier="1"] .match-badge { background: #b47b00; }
-    .match-banner[data-tier="2"] { background: rgba(56, 232, 255, 0.12); border-color: var(--cyan); }
-    .match-banner[data-tier="2"] .match-badge { background: #155e75; }
-    .match-banner[data-tier="3"] { background: rgba(52, 211, 153, 0.12); border-color: var(--success); }
-    .match-banner[data-tier="3"] .match-badge { background: #065f46; }
+    .match-banner[data-tier="1"] { background: #fff7ed; border-color: #fb923c; }
+    .match-banner[data-tier="1"] .match-badge { background: #ea580c; }
+    .match-banner[data-tier="2"] { background: #f0f9ff; border-color: #38bdf8; }
+    .match-banner[data-tier="2"] .match-badge { background: #0284c7; }
+    .match-banner[data-tier="3"] { background: #fdf2f8; border-color: #f472b6; }
+    .match-banner[data-tier="3"] .match-badge { background: #db2777; }
 
     .action-btn {
       width: 100%;
@@ -215,16 +222,27 @@
       border-radius: var(--radius-md);
       font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       cursor: pointer;
     }
-    .action-btn.is-ready { color: var(--bg-ink); background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 58%, var(--cyan) 145%); }
-    .action-btn.is-buy { color: var(--bg-ink); background: linear-gradient(135deg, var(--cyan) 0%, var(--gold-bright) 100%); }
-    .action-btn.is-busy, .action-btn:disabled { color: var(--text-muted); background: var(--surface-elevated); border: 1px solid var(--border-subtle); cursor: not-allowed; opacity: 0.8; }
+    .action-btn.is-ready {
+      color: #fff;
+      background: linear-gradient(135deg, #f472b6 0%, #a855f7 55%, #38bdf8 135%);
+      box-shadow: 0 6px 18px rgba(168, 85, 247, 0.25);
+    }
+    .action-btn.is-buy { color: #fff; background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%); }
+    .action-btn.is-busy, .action-btn:disabled {
+      color: var(--text-muted);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      cursor: not-allowed;
+      opacity: 0.85;
+      box-shadow: none;
+    }
 
     .footer-card {
       padding: 13px;
-      background: rgba(18, 32, 55, 0.94);
+      background: var(--surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       display: flex;
@@ -235,7 +253,7 @@
     .points-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .points-label { font-size: 12px; color: var(--text-muted); }
     .points-right { display: flex; align-items: baseline; gap: 8px; }
-    .points-value { font-size: 20px; font-weight: 900; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+    .points-value { font-size: 20px; font-weight: 900; color: var(--lavender); font-variant-numeric: tabular-nums; }
     .points-delta { font-size: 12px; font-weight: 800; color: var(--success); }
     .points-delta.is-minus { color: var(--danger); }
 
@@ -244,24 +262,24 @@
       padding: 10px 8px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
-      background: var(--bg-ink);
+      background: #fff;
       color: var(--text-main);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
     }
-    .ghost-btn.is-accent { border-color: var(--border-gold); background: var(--gold-soft); color: var(--gold-bright); }
-    .ghost-btn.is-cyan { border-color: rgba(56, 232, 255, 0.45); background: var(--cyan-soft); color: var(--cyan); }
-    .ghost-btn.is-green { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.14); color: var(--success); }
+    .ghost-btn.is-accent { border-color: rgba(244, 114, 182, 0.45); background: var(--rose-soft); color: #be185d; }
+    .ghost-btn.is-cyan { border-color: rgba(2, 132, 199, 0.35); background: var(--sky-soft); color: var(--sky-strong); }
+    .ghost-btn.is-green { border-color: rgba(5, 150, 105, 0.35); background: rgba(16, 185, 129, 0.14); color: var(--success); }
 
     .disclaimer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-muted); }
-    .reset-btn { background: transparent; border: 1px solid rgba(255, 255, 255, 0.16); color: var(--text-muted); border-radius: 6px; padding: 3px 8px; font-size: 10px; cursor: pointer; }
+    .reset-btn { background: #fff; border: 1px solid var(--border-subtle); color: var(--text-muted); border-radius: 6px; padding: 3px 8px; font-size: 10px; cursor: pointer; }
 
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 14, 0.78);
+      background: rgba(45, 41, 66, 0.45);
       backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
@@ -276,8 +294,8 @@
       max-width: 430px;
       max-height: 86dvh;
       overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border-gold);
+      background: #fff;
+      border: 1px solid var(--border-accent);
       border-radius: var(--radius-lg);
       padding: 18px 16px 22px;
       display: flex;
@@ -285,31 +303,31 @@
       gap: 12px;
     }
     .sheet-header { display: flex; align-items: center; justify-content: space-between; }
-    .sheet-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--gold-bright); }
-    .close-btn { background: rgba(255, 255, 255, 0.09); border: none; color: var(--text-main); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .sheet-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--text-main); }
+    .close-btn { background: var(--surface-elevated); border: none; color: var(--text-main); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
     .field-group { display: flex; flex-direction: column; gap: 6px; }
     .field-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
     .chip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .chip-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
     .chip-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
-    .chip { padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-ink); color: var(--text-main); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
-    .chip.is-selected { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-bright); }
+    .chip { padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: #faf8ff; color: var(--text-main); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+    .chip.is-selected { border-color: var(--lavender); background: rgba(139, 92, 246, 0.14); color: var(--lavender); }
 
     .card-box, .route-card, .pack-card, .ledger-item {
       padding: 12px;
       border-radius: var(--radius-sm);
-      background: var(--bg-ink);
+      background: #faf8ff;
       border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .ledger-item { flex-direction: row; align-items: center; justify-content: space-between; }
-    .pack-card.is-popular { border-color: var(--gold); background: rgba(230, 195, 92, 0.08); }
+    .pack-card.is-popular { border-color: var(--rose); background: #fff5f8; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .code-display { font-size: 26px; font-weight: 900; letter-spacing: 0.24em; color: var(--cyan); text-align: center; padding: 8px; border-radius: var(--radius-sm); background: rgba(56, 232, 255, 0.08); border: 1px dashed rgba(56, 232, 255, 0.5); }
-    .code-input { width: 100%; padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-main); font-size: 16px; font-weight: 800; letter-spacing: 0.16em; text-align: center; }
+    .code-display { font-size: 26px; font-weight: 900; letter-spacing: 0.24em; color: var(--lavender); text-align: center; padding: 8px; border-radius: var(--radius-sm); background: rgba(139, 92, 246, 0.08); border: 1px dashed rgba(139, 92, 246, 0.5); }
+    .code-input { width: 100%; padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: #fff; color: var(--text-main); font-size: 16px; font-weight: 800; letter-spacing: 0.16em; text-align: center; }
 
     .status-pill {
       display: inline-flex;
@@ -318,42 +336,42 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(108, 102, 135, 0.12);
       color: var(--text-muted);
     }
-    .status-pill.is-requested { background: rgba(230, 195, 92, 0.2); color: var(--gold-bright); }
-    .status-pill.is-agreed { background: rgba(52, 211, 153, 0.2); color: var(--success); }
+    .status-pill.is-requested { background: rgba(244, 114, 182, 0.2); color: #be185d; }
+    .status-pill.is-agreed { background: rgba(5, 150, 105, 0.18); color: var(--success); }
 
     .pill-btn, .vote-btn, .buy-btn {
       padding: 8px 13px;
       border-radius: 999px;
-      border: 1px solid var(--gold);
-      background: var(--gold-soft);
-      color: var(--gold-bright);
+      border: 1px solid var(--lavender);
+      background: rgba(139, 92, 246, 0.12);
+      color: var(--lavender);
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;
       flex-shrink: 0;
     }
-    .vote-btn.is-voted { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
-    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--cyan)); border-radius: 999px; }
+    .vote-btn.is-voted { background: var(--sky-soft); border-color: var(--sky-strong); color: var(--sky-strong); }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(139, 92, 246, 0.12); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--rose), var(--lavender)); border-radius: 999px; }
 
     .ledger-reason { font-size: 13px; font-weight: 700; }
     .ledger-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
     .ledger-delta { font-size: 14px; font-weight: 900; color: var(--success); font-variant-numeric: tabular-nums; }
     .ledger-delta.is-minus { color: var(--danger); }
 
-    .notice-box { padding: 10px 12px; border-radius: var(--radius-sm); background: rgba(56, 232, 255, 0.08); border: 1px solid rgba(56, 232, 255, 0.28); font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+    .notice-box { padding: 10px 12px; border-radius: var(--radius-sm); background: #f5f3ff; border: 1px solid rgba(139, 92, 246, 0.25); font-size: 11px; color: var(--text-muted); line-height: 1.5; }
 
     .toast {
       position: fixed;
       top: 14px;
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
-      background: rgba(8, 12, 20, 0.96);
-      border: 1px solid var(--cyan);
+      background: #fff;
+      border: 1.5px solid var(--lavender);
       color: var(--text-main);
       padding: 10px 16px;
       border-radius: 999px;
@@ -364,6 +382,7 @@
       transition: opacity 0.25s ease, transform 0.25s ease;
       z-index: 60;
       white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(45, 41, 66, 0.15);
     }
     .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -374,10 +393,10 @@
   <main class="app-shell">
     <header class="header">
       <div>
-        <div class="brand-title">席取印籠</div>
+        <div class="brand-title">席取パス</div>
         <div id="lineHeaderLabel" class="brand-sub">小田急線・上り（朝通勤版）</div>
       </div>
-      <div id="statusBadge" class="status-badge">待機中</div>
+      <div id="statusBadge" class="status-badge">おやすみ中</div>
     </header>
 
     <button id="contextBar" class="context-bar" type="button">
@@ -392,7 +411,7 @@
 
     <div id="incomingBanner" class="incoming-banner" role="alert">
       <div>
-        <div style="font-size:13px;font-weight:800;color:var(--gold-bright);">同号車から「譲ってほしい」が届いています</div>
+        <div style="font-size:13px;font-weight:800;color:#be185d;">同号車から「譲ってほしい」が届いています</div>
         <div id="incomingSub" style="font-size:11px;color:var(--text-main);margin-top:2px;">承認すると合意成立（完了で+15pt）</div>
       </div>
       <button id="quickApproveBtn" class="pill-btn" type="button">承認する</button>
@@ -400,51 +419,60 @@
 
     <div id="carMatchBanner" class="car-match-banner" role="status" aria-live="polite">
       <div>
-        <div id="carMatchTitle" style="font-size:13px;font-weight:800;color:var(--cyan);">同じ号車に他の利用者がいます</div>
+        <div id="carMatchTitle" style="font-size:13px;font-weight:800;color:var(--sky-strong);">同じ号車に他の利用者がいます</div>
         <div id="carMatchSub" style="font-size:11px;color:var(--text-main);margin-top:2px;">譲り合い画面からリクエスト・承認ができます</div>
       </div>
       <button id="openHandoverFromBannerBtn" class="pill-btn" type="button">開く</button>
     </div>
 
-    <section id="inroStage" class="inro-stage">
+    <section id="passStage" class="pass-stage">
       <div class="aura-ring" aria-hidden="true"></div>
-      <svg class="inro-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      <svg class="pass-svg" viewBox="0 0 220 170" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="goldGrad" x1="35" y1="20" x2="165" y2="180" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFF0B8" />
-            <stop offset="50%" stop-color="#D4AF37" />
-            <stop offset="100%" stop-color="#8A6314" />
+          <linearGradient id="passGrad" x1="28" y1="30" x2="192" y2="152" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFE4EC" />
+            <stop offset="55%" stop-color="#EDE9FE" />
+            <stop offset="100%" stop-color="#E0F2FE" />
+          </linearGradient>
+          <linearGradient id="strapGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F472B6" />
+            <stop offset="100%" stop-color="#8B5CF6" />
           </linearGradient>
         </defs>
-        <path d="M100 18 C82 18 76 34 86 44 L114 44 C124 34 118 18 100 18 Z" fill="url(#goldGrad)" />
-        <circle cx="100" cy="24" r="7" fill="#38E8FF" />
-        <rect x="46" y="44" width="108" height="132" rx="22" fill="#101B2E" stroke="url(#goldGrad)" stroke-width="5" />
-        <line id="inroSeam" x1="48" y1="96" x2="152" y2="96" stroke="#E6C35C" stroke-width="3" />
-        <circle id="inroMedallion" cx="100" cy="112" r="34" fill="#162844" stroke="url(#goldGrad)" stroke-width="3" />
-        <path d="M100 84 L124 112 L100 140 L76 112 Z" stroke="#E6C35C" stroke-width="2.5" fill="rgba(230,195,92,0.12)" />
-        <text x="100" y="120" text-anchor="middle" fill="#FFE89E" font-size="22" font-weight="900" font-family="serif">席</text>
+        <!-- ストラップ -->
+        <path d="M110 8 C96 8 92 22 98 34 L122 34 C128 22 124 8 110 8 Z" stroke="url(#strapGrad)" stroke-width="5" fill="#fff" />
+        <rect x="94" y="30" width="32" height="10" rx="5" fill="url(#strapGrad)" />
+        <!-- パスケース本体 -->
+        <rect x="30" y="38" width="160" height="114" rx="22" fill="url(#passGrad)" stroke="url(#strapGrad)" stroke-width="4" />
+        <!-- 窓・ICチップ風 -->
+        <rect x="48" y="56" width="38" height="28" rx="8" fill="#FFF8FA" stroke="#F472B6" stroke-width="2" />
+        <circle cx="164" cy="66" r="6" fill="#F9A8D4" />
+        <circle cx="150" cy="62" r="3.5" fill="#C4B5FD" />
+        <!-- 中央バッジ -->
+        <circle cx="110" cy="106" r="28" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2.5" />
+        <text x="110" y="114" text-anchor="middle" fill="#6D28D9" font-size="22" font-weight="900">席</text>
       </svg>
-      <div class="inro-caption">
-        <div id="inroHeadline" class="inro-headline">印籠は閉じています</div>
-        <div id="serialPill" class="serial-pill is-idle">1回につき10pt消費して発動します</div>
+      <div class="pass-caption">
+        <div id="passHeadline" class="pass-headline">パスケースはおやすみ中</div>
+        <div id="serialPill" class="serial-pill is-idle">1回につき10pt消費してタッチできます</div>
       </div>
     </section>
 
     <div id="match-banner" class="match-banner" data-tier="3" role="status" aria-live="polite">
-      <span id="match-badge" class="match-badge">先駆け印籠</span>
+      <span id="match-badge" class="match-badge">朝一番パス</span>
       <div>
-        <div id="match-main" class="match-main">本日の小田急線・一番乗り（開拓者モード）</div>
+        <div id="match-main" class="match-main">本日の小田急線・一番乗り（お出かけモード）</div>
         <div id="match-sub" class="match-sub">※混雑・車両状況により着席を保証するものではありません</div>
       </div>
     </div>
 
     <button id="activateBtn" class="action-btn is-ready" type="button">
-      印籠をかざす（-10pt）
+      パスをタッチする（-10pt）
     </button>
 
     <footer class="footer-card">
       <div class="points-row">
-        <span class="points-label">保有ポイント（発動：<span id="castCountValue">0</span>回）</span>
+        <span class="points-label">保有ポイント（タッチ：<span id="castCountValue">0</span>回）</span>
         <div class="points-right">
           <span id="pointsValue" class="points-value">保有：120pt</span>
           <span id="pointsDelta" class="points-delta" hidden>-10pt</span>
@@ -538,7 +566,7 @@
         <h2 class="sheet-title">ポイントを購入する</h2>
         <button type="button" class="close-btn" data-close="buyModal">閉じる</button>
       </div>
-      <div class="field-label">現在の残高：<strong id="buyModalBalance">120pt</strong>（印籠1回＝10pt消費）</div>
+      <div class="field-label">現在の残高：<strong id="buyModalBalance">120pt</strong>（タッチ1回＝10pt消費）</div>
       <div id="packList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div class="notice-box">
         ※Web決済（Stripe Payment Link等）で売上を受け取る想定です。本番運用時はWebhook／GAS側で残高を検証・加算してください。
@@ -606,8 +634,8 @@
         sub.textContent = "同便・同号車は集計拡大中（着席保証なし）";
       } else {
         banner.dataset.tier = "3";
-        badge.textContent = "先駆け印籠";
-        main.textContent = "本日の小田急線・一番乗り（開拓者モード）";
+        badge.textContent = "朝一番パス";
+        main.textContent = "本日の小田急線・一番乗り（お出かけモード）";
         sub.textContent = "※混雑・車両状況により着席を保証するものではありません";
       }
     }
@@ -673,9 +701,9 @@
           { id: "keio", name: "京王線", note: "新宿エリアの通勤需要", votes: 9 }
         ],
         packs: [
-          { id: "pack_100", name: "お試しパック", points: 100, priceLabel: "¥120", note: "印籠10回分", popular: false },
-          { id: "pack_350", name: "通勤パック", points: 350, priceLabel: "¥380", note: "印籠35回分（人気）", popular: true },
-          { id: "pack_800", name: "定期券パック", points: 800, priceLabel: "¥780", note: "印籠80回分", popular: false }
+          { id: "pack_100", name: "お試しパック", points: 100, priceLabel: "¥120", note: "タッチ10回分", popular: false },
+          { id: "pack_350", name: "通勤パック", points: 350, priceLabel: "¥380", note: "タッチ35回分（人気）", popular: true },
+          { id: "pack_800", name: "定期券パック", points: 800, priceLabel: "¥780", note: "タッチ80回分", popular: false }
         ]
       };
 
@@ -777,27 +805,27 @@
         document.getElementById("lineHeaderLabel").textContent = MASTER.lineLabel;
 
         const badge = document.getElementById("statusBadge");
-        badge.textContent = state.isLit ? "光臨中" : (canAfford ? "発動可能" : "残高不足");
+        badge.textContent = state.isLit ? "タッチ済み" : (canAfford ? "おやすみ中" : "残高不足");
         badge.classList.toggle("is-active", state.isLit);
 
         document.getElementById("contextRoute").textContent = `${state.context.trainType}｜${state.context.board} → ${state.context.alight}`;
         document.getElementById("contextMeta").innerHTML = `<span>${state.context.car}号車</span><span>${state.context.door}番ドア</span><span>朝8時台想定</span>`;
 
-        const stage = document.getElementById("inroStage");
+        const stage = document.getElementById("passStage");
         stage.classList.toggle("is-lit", state.isLit);
-        document.getElementById("inroHeadline").textContent = state.isLit ? "席取印籠 光臨中" : "印籠は閉じています";
+        document.getElementById("passHeadline").textContent = state.isLit ? "朝焼けパス きらめき中！" : "パスケースはおやすみ中";
         const pill = document.getElementById("serialPill");
         pill.classList.toggle("is-idle", !state.isLit);
         pill.textContent = state.isLit
-          ? `券面 #${state.serialBase || "A8F2"} ｜ 第${state.castCount}回発動`
-          : (canAfford ? `1回につき${CAST_COST}pt消費して発動します` : `残高不足（あと${CAST_COST - state.points}ptで購入可能）`);
+          ? `パス #${state.serialBase || "A8F2"} ｜ 第${state.castCount}回タッチ`
+          : (canAfford ? `1回につき${CAST_COST}pt消費してタッチできます` : `残高不足（あと${CAST_COST - state.points}ptで購入可能）`);
 
         const activateBtn = document.getElementById("activateBtn");
         activateBtn.disabled = isSubmittingCast;
         activateBtn.className = "action-btn " + (isSubmittingCast ? "is-busy" : (!canAfford ? "is-buy" : "is-ready"));
         activateBtn.textContent = isSubmittingCast
           ? "通信中…二重押し防止中"
-          : (!canAfford ? `残高不足：ポイントを購入する（必要${CAST_COST}pt）` : `印籠をかざす（-${CAST_COST}pt）`);
+          : (!canAfford ? `残高不足：ポイントを購入する（必要${CAST_COST}pt）` : `パスをタッチする（-${CAST_COST}pt）`);
 
         document.getElementById("castCountValue").textContent = String(state.castCount || 0);
         document.getElementById("pointsValue").textContent = `保有：${state.points}pt`;
@@ -880,10 +908,10 @@
           state.isLit = true;
           state.castCount = (state.castCount || 0) + 1;
           state.serialBase = generateCode4();
-          appendLedger(`印籠発動（${state.context.trainType}・${state.context.car}号車）`, -CAST_COST);
+          appendLedger(`パスタッチ（${state.context.trainType}・${state.context.car}号車）`, -CAST_COST);
           saveState();
           setDeltaBadge(-CAST_COST);
-          showToast(`印籠を発動しました（-${CAST_COST}pt）`);
+          showToast(`パスをタッチしました（-${CAST_COST}pt）`);
         } catch (_) {
           showToast("通信に失敗しました。残高は減算されていません");
         } finally {
