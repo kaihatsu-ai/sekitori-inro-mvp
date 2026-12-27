@@ -923,4 +923,47 @@
             };
             const banner = document.getElementById("incomingBanner");
             hasIncomingRequest = handoverOffer.role === "publisher" && handoverOffer.status === "requested";
-            if
+            if (banner) {
+              banner.style.display = hasIncomingRequest ? "flex" : "none";
+            }
+          }
+        } catch (_) {}
+      }
+
+      document.getElementById("contextBar").addEventListener("click", () => {
+        draftContext = { ...state.context };
+        openModal("contextModal");
+      });
+
+      document.getElementById("openHandoverBtn").addEventListener("click", () => {
+        renderHandoverUi();
+        openModal("handoverModal");
+      });
+
+      document.getElementById("openReportBtn").addEventListener("click", () => {
+        document.getElementById("reportCountLabel").textContent = `${state.reportCount} / ${REPORT_DAILY_LIMIT}回`;
+        openModal("reportModal");
+      });
+
+      document.getElementById("openBuyBtn").addEventListener("click", () => {
+        document.getElementById("buyModalBalance").textContent = `${state.points}pt`;
+        openModal("buyModal");
+      });
+
+      document.getElementById("openLedgerBtn").addEventListener("click", () => {
+        openModal("ledgerModal");
+      });
+
+      document.getElementById("nextDayResetBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = defaultState();
+        saveState();
+        render();
+        showToast("状態をリセットしました");
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
