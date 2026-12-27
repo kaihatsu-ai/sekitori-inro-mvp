@@ -3,29 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>席取パス（小田急・朝通勤版）</title>
+  <title>席取印籠（小田急・朝通勤版）</title>
   <style>
     :root {
-      --bg-top: #ffd6e0;
-      --bg-mid: #e6dcff;
-      --bg-ink: #dfefff;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-elevated: #f3f0ff;
-      --border-accent: rgba(244, 143, 177, 0.45);
-      --border-subtle: rgba(74, 68, 108, 0.14);
-      --text-main: #2d2942;
-      --text-muted: #6c6687;
+      --bg-top: #fde7ef;
+      --bg-mid: #f3ecff;
+      --bg-bottom: #fff8f2;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-elevated: #f6f1ff;
+      --border-accent: rgba(232, 162, 190, 0.5);
+      --border-subtle: rgba(74, 62, 92, 0.14);
+      --text-main: #2e273a;
+      --text-muted: #6f677d;
       --rose: #f472b6;
-      --rose-soft: rgba(244, 114, 182, 0.16);
-      --lavender: #8b5cf6;
-      --sky-soft: rgba(56, 189, 248, 0.18);
+      --rose-soft: rgba(244, 114, 182, 0.15);
+      --lavender: #9b72f2;
+      --amber: #f59e0b;
+      --sky-soft: rgba(56, 189, 248, 0.16);
       --sky-strong: #0284c7;
       --success: #059669;
       --danger: #e11d48;
       --radius-lg: 24px;
       --radius-md: 16px;
       --radius-sm: 11px;
-      --glow-lit: 0 12px 34px rgba(244, 114, 182, 0.28), 0 0 0 2px rgba(139, 92, 246, 0.35);
+      --glow-lit: 0 12px 34px rgba(245, 158, 11, 0.24), 0 0 0 2px rgba(244, 114, 182, 0.45);
     }
 
     *, *::before, *::after {
@@ -38,9 +39,9 @@
       padding: 0;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 20% 0%, var(--bg-top) 0%, transparent 48%),
-        radial-gradient(circle at 85% 15%, var(--bg-mid) 0%, transparent 52%),
-        linear-gradient(180deg, #fff5f7 0%, var(--bg-ink) 100%);
+        radial-gradient(circle at 18% 0%, var(--bg-top) 0%, transparent 48%),
+        radial-gradient(circle at 85% 12%, var(--bg-mid) 0%, transparent 52%),
+        linear-gradient(180deg, var(--bg-bottom) 0%, #f5f2ff 100%);
       color: var(--text-main);
       font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
       display: flex;
@@ -81,13 +82,13 @@
       padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.75);
+      background: #fff;
       color: var(--text-muted);
     }
 
     .status-badge.is-active {
       color: #fff;
-      background: linear-gradient(135deg, var(--rose), var(--lavender));
+      background: linear-gradient(135deg, #fb923c, var(--rose), var(--lavender));
       border-color: transparent;
       box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);
     }
@@ -108,8 +109,8 @@
     }
 
     .context-route { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .context-meta { font-size: 12px; color: var(--lavender); font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
-    .context-action { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--sky-strong); background: var(--sky-soft); padding: 6px 10px; border-radius: var(--radius-sm); }
+    .context-meta { font-size: 12px; color: #7c58c9; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
+    .context-action { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--text-main); background: #f3f0f8; border: 1px solid var(--border-subtle); padding: 6px 11px; border-radius: var(--radius-sm); }
 
     .incoming-banner {
       display: none;
@@ -119,7 +120,7 @@
       padding: 11px 14px;
       border-radius: var(--radius-md);
       border: 1px solid var(--rose);
-      background: rgba(255, 240, 246, 0.95);
+      background: rgba(255, 240, 246, 0.96);
     }
 
     .car-match-banner {
@@ -130,55 +131,66 @@
       padding: 11px 14px;
       border-radius: var(--radius-md);
       border: 1px solid var(--sky-strong);
-      background: rgba(240, 249, 255, 0.95);
+      background: rgba(240, 249, 255, 0.96);
     }
 
-    .pass-stage {
+    .inro-stage {
       flex: 1;
-      min-height: 240px;
+      min-height: 256px;
       padding: 18px 16px;
       background:
-        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.92), rgba(255, 244, 248, 0.72) 70%);
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.95), rgba(254, 242, 248, 0.85) 72%);
       border: 1px solid var(--border-accent);
       border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       position: relative;
       overflow: hidden;
       box-shadow: 0 10px 26px rgba(124, 92, 168, 0.1);
-      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
     }
 
-    .pass-stage.is-lit {
-      border-color: var(--lavender);
+    .inro-stage.is-lit {
+      border-color: var(--amber);
       box-shadow: var(--glow-lit);
       background:
-        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.98), rgba(237, 233, 254, 0.85) 72%);
+        radial-gradient(circle at 50% 35%, #fffbeb 0%, #fce7f3 48%, #ede9fe 100%);
     }
 
     .aura-ring {
       position: absolute;
-      width: 190px;
-      height: 190px;
+      width: 210px;
+      height: 210px;
       border-radius: 50%;
-      border: 2px dashed rgba(244, 114, 182, 0.45);
+      border: 2px dashed rgba(245, 158, 11, 0.55);
       pointer-events: none;
       opacity: 0;
     }
 
-    .pass-stage.is-lit .aura-ring { opacity: 1; animation: auraPulse 2.4s ease-in-out infinite; }
+    .inro-stage.is-lit .aura-ring { opacity: 1; animation: auraPulse 2.4s ease-in-out infinite; }
 
     @keyframes auraPulse {
-      0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.55; }
-      50% { transform: scale(1.12) rotate(12deg); opacity: 1; }
+      0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.5; }
+      50% { transform: scale(1.14) rotate(16deg); opacity: 1; }
     }
 
-    .pass-svg { width: 176px; height: 146px; position: relative; z-index: 1; }
-    .pass-caption { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .pass-headline { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-main); }
+    .inro-svg {
+      width: 210px;
+      height: 162px;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.35s ease, filter 0.35s ease;
+    }
+    .inro-stage.is-lit .inro-svg {
+      transform: translateY(-4px) scale(1.03);
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.75));
+    }
+
+    .inro-caption { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .inro-headline { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-main); }
 
     .serial-pill {
       display: inline-flex;
@@ -188,9 +200,9 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid rgba(139, 92, 246, 0.42);
-      color: var(--lavender);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(155, 114, 242, 0.42);
+      color: #6d28d9;
       font-variant-numeric: tabular-nums;
     }
     .serial-pill.is-idle { border-color: var(--border-subtle); color: var(--text-muted); font-weight: 500; }
@@ -227,8 +239,13 @@
     }
     .action-btn.is-ready {
       color: #fff;
-      background: linear-gradient(135deg, #f472b6 0%, #a855f7 55%, #38bdf8 135%);
-      box-shadow: 0 6px 18px rgba(168, 85, 247, 0.25);
+      background: linear-gradient(135deg, #f9a8d4 0%, #f472b6 48%, #c4b5fd 100%);
+      box-shadow: 0 6px 18px rgba(244, 114, 182, 0.28);
+    }
+    .action-btn.is-lit {
+      color: #4a2500;
+      background: linear-gradient(135deg, #fde68a 0%, #fbcfe8 55%, #ddd6fe 100%);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32);
     }
     .action-btn.is-buy { color: #fff; background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%); }
     .action-btn.is-busy, .action-btn:disabled {
@@ -253,9 +270,9 @@
     .points-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .points-label { font-size: 12px; color: var(--text-muted); }
     .points-right { display: flex; align-items: baseline; gap: 8px; }
-    .points-value { font-size: 20px; font-weight: 900; color: var(--lavender); font-variant-numeric: tabular-nums; }
-    .points-delta { font-size: 12px; font-weight: 800; color: var(--success); }
-    .points-delta.is-minus { color: var(--danger); }
+    .points-value { font-size: 20px; font-weight: 900; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .points-delta { font-size: 12px; font-weight: 800; color: var(--danger); }
+    .points-delta.is-plus { color: var(--success); }
 
     .sub-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     .ghost-btn {
@@ -279,7 +296,7 @@
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(45, 41, 66, 0.45);
+      background: rgba(46, 39, 58, 0.45);
       backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
@@ -312,7 +329,7 @@
     .chip-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
     .chip-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
     .chip { padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: #faf8ff; color: var(--text-main); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
-    .chip.is-selected { border-color: var(--lavender); background: rgba(139, 92, 246, 0.14); color: var(--lavender); }
+    .chip.is-selected { border-color: var(--lavender); background: rgba(155, 114, 242, 0.14); color: #6d28d9; }
 
     .card-box, .route-card, .pack-card, .ledger-item {
       padding: 12px;
@@ -326,7 +343,7 @@
     .ledger-item { flex-direction: row; align-items: center; justify-content: space-between; }
     .pack-card.is-popular { border-color: var(--rose); background: #fff5f8; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .code-display { font-size: 26px; font-weight: 900; letter-spacing: 0.24em; color: var(--lavender); text-align: center; padding: 8px; border-radius: var(--radius-sm); background: rgba(139, 92, 246, 0.08); border: 1px dashed rgba(139, 92, 246, 0.5); }
+    .code-display { font-size: 26px; font-weight: 900; letter-spacing: 0.24em; color: #6d28d9; text-align: center; padding: 8px; border-radius: var(--radius-sm); background: rgba(155, 114, 242, 0.08); border: 1px dashed rgba(155, 114, 242, 0.5); }
     .code-input { width: 100%; padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: #fff; color: var(--text-main); font-size: 16px; font-weight: 800; letter-spacing: 0.16em; text-align: center; }
 
     .status-pill {
@@ -336,7 +353,7 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
-      background: rgba(108, 102, 135, 0.12);
+      background: rgba(111, 103, 125, 0.12);
       color: var(--text-muted);
     }
     .status-pill.is-requested { background: rgba(244, 114, 182, 0.2); color: #be185d; }
@@ -346,8 +363,8 @@
       padding: 8px 13px;
       border-radius: 999px;
       border: 1px solid var(--lavender);
-      background: rgba(139, 92, 246, 0.12);
-      color: var(--lavender);
+      background: rgba(155, 114, 242, 0.12);
+      color: #6d28d9;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -355,7 +372,7 @@
       flex-shrink: 0;
     }
     .vote-btn.is-voted { background: var(--sky-soft); border-color: var(--sky-strong); color: var(--sky-strong); }
-    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(139, 92, 246, 0.12); overflow: hidden; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(155, 114, 242, 0.12); overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--rose), var(--lavender)); border-radius: 999px; }
 
     .ledger-reason { font-size: 13px; font-weight: 700; }
@@ -363,7 +380,7 @@
     .ledger-delta { font-size: 14px; font-weight: 900; color: var(--success); font-variant-numeric: tabular-nums; }
     .ledger-delta.is-minus { color: var(--danger); }
 
-    .notice-box { padding: 10px 12px; border-radius: var(--radius-sm); background: #f5f3ff; border: 1px solid rgba(139, 92, 246, 0.25); font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+    .notice-box { padding: 10px 12px; border-radius: var(--radius-sm); background: #f5f3ff; border: 1px solid rgba(155, 114, 242, 0.25); font-size: 11px; color: var(--text-muted); line-height: 1.5; }
 
     .toast {
       position: fixed;
@@ -382,7 +399,7 @@
       transition: opacity 0.25s ease, transform 0.25s ease;
       z-index: 60;
       white-space: nowrap;
-      box-shadow: 0 8px 20px rgba(45, 41, 66, 0.15);
+      box-shadow: 0 8px 20px rgba(46, 39, 58, 0.15);
     }
     .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -393,10 +410,10 @@
   <main class="app-shell">
     <header class="header">
       <div>
-        <div class="brand-title">席取パス</div>
+        <div class="brand-title">席取印籠</div>
         <div id="lineHeaderLabel" class="brand-sub">小田急線・上り（朝通勤版）</div>
       </div>
-      <div id="statusBadge" class="status-badge">おやすみ中</div>
+      <div id="statusBadge" class="status-badge">おねむり待機中</div>
     </header>
 
     <button id="contextBar" class="context-bar" type="button">
@@ -425,54 +442,97 @@
       <button id="openHandoverFromBannerBtn" class="pill-btn" type="button">開く</button>
     </div>
 
-    <section id="passStage" class="pass-stage">
+    <section id="inroStage" class="inro-stage">
       <div class="aura-ring" aria-hidden="true"></div>
-      <svg class="pass-svg" viewBox="0 0 220 170" fill="none" aria-hidden="true">
+      <svg class="inro-svg" viewBox="0 0 260 200" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="passGrad" x1="28" y1="30" x2="192" y2="152" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFE4EC" />
-            <stop offset="55%" stop-color="#EDE9FE" />
-            <stop offset="100%" stop-color="#E0F2FE" />
+          <linearGradient id="capyBody" x1="65" y1="35" x2="195" y2="165" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F3D6B3" />
+            <stop offset="100%" stop-color="#D7A777" />
           </linearGradient>
-          <linearGradient id="strapGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#F472B6" />
-            <stop offset="100%" stop-color="#8B5CF6" />
+          <linearGradient id="litGlow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FEF08A" />
+            <stop offset="50%" stop-color="#F9A8D4" />
+            <stop offset="100%" stop-color="#C4B5FD" />
           </linearGradient>
         </defs>
-        <!-- ストラップ -->
-        <path d="M110 8 C96 8 92 22 98 34 L122 34 C128 22 124 8 110 8 Z" stroke="url(#strapGrad)" stroke-width="5" fill="#fff" />
-        <rect x="94" y="30" width="32" height="10" rx="5" fill="url(#strapGrad)" />
-        <!-- パスケース本体 -->
-        <rect x="30" y="38" width="160" height="114" rx="22" fill="url(#passGrad)" stroke="url(#strapGrad)" stroke-width="4" />
-        <!-- 窓・ICチップ風 -->
-        <rect x="48" y="56" width="38" height="28" rx="8" fill="#FFF8FA" stroke="#F472B6" stroke-width="2" />
-        <circle cx="164" cy="66" r="6" fill="#F9A8D4" />
-        <circle cx="150" cy="62" r="3.5" fill="#C4B5FD" />
-        <!-- 中央バッジ -->
-        <circle cx="110" cy="106" r="28" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2.5" />
-        <text x="110" y="114" text-anchor="middle" fill="#6D28D9" font-size="22" font-weight="900">席</text>
+
+        <!-- 座布団 -->
+        <ellipse cx="130" cy="166" rx="76" ry="18" fill="#FCE7F3" stroke="#E8B4CE" stroke-width="2.5" />
+        <path d="M68 166 Q130 176 192 166" stroke="#F472B6" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.55" />
+
+        <!-- 印籠の紐・房 -->
+        <path d="M92 64 Q56 105 42 156" stroke="#E9D5FF" stroke-width="5" stroke-linecap="round" />
+        <path d="M168 64 Q204 105 218 156" stroke="#E9D5FF" stroke-width="5" stroke-linecap="round" />
+        <circle cx="42" cy="158" r="7" fill="#F9A8D4" />
+        <circle cx="218" cy="158" r="7" fill="#F9A8D4" />
+
+        <!-- カピバラ印籠本体 -->
+        <rect x="74" y="42" width="112" height="118" rx="44" fill="url(#capyBody)" stroke="#8B6343" stroke-width="3" />
+        <circle id="inroAura" cx="130" cy="116" r="42" fill="url(#litGlow)" opacity="0" />
+
+        <!-- 耳＆ゆず -->
+        <ellipse cx="88" cy="48" rx="14" ry="11" fill="#CFA072" stroke="#8B6343" stroke-width="2.5" />
+        <ellipse cx="172" cy="48" rx="14" ry="11" fill="#CFA072" stroke="#8B6343" stroke-width="2.5" />
+        <circle cx="130" cy="34" r="14" fill="#FB923C" stroke="#C2410C" stroke-width="2" />
+        <path d="M130 20 Q138 12 144 18" stroke="#16A34A" stroke-width="3" stroke-linecap="round" />
+        <circle cx="148" cy="42" r="7" fill="#FBCFE8" />
+        <circle cx="148" cy="42" r="2.5" fill="#FEF08A" />
+
+        <!-- 顔（待機：ぐで〜っと眠り / 発動：ぱっちり光臨） -->
+        <g id="faceIdle">
+          <path d="M98 76 Q105 81 112 76" stroke="#4A3525" stroke-width="3" stroke-linecap="round" />
+          <path d="M148 76 Q155 81 162 76" stroke="#4A3525" stroke-width="3" stroke-linecap="round" />
+          <path d="M124 94 Q130 100 136 94" stroke="#4A3525" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+        <g id="faceLit" opacity="0">
+          <circle cx="105" cy="75" r="6.5" fill="#3B2518" />
+          <circle cx="103" cy="72.5" r="2.2" fill="#fff" />
+          <circle cx="155" cy="75" r="6.5" fill="#3B2518" />
+          <circle cx="153" cy="72.5" r="2.2" fill="#fff" />
+          <path d="M121 94 Q130 104 139 94" stroke="#4A3525" stroke-width="3" stroke-linecap="round" />
+        </g>
+        <ellipse cx="130" cy="84" rx="18" ry="11" fill="#C48F61" opacity="0.55" />
+        <ellipse cx="130" cy="81" rx="8" ry="5.5" fill="#5C3D28" />
+        <ellipse cx="92" cy="88" rx="9" ry="5" fill="#F9A8D4" opacity="0.65" />
+        <ellipse cx="168" cy="88" rx="9" ry="5" fill="#F9A8D4" opacity="0.65" />
+
+        <!-- 席メダル -->
+        <circle cx="130" cy="126" r="22" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5" />
+        <text x="130" y="134" text-anchor="middle" fill="#B45309" font-size="20" font-weight="900">席</text>
+
+        <!-- 手足 -->
+        <ellipse cx="86" cy="150" rx="12" ry="9" fill="#CFA072" stroke="#8B6343" stroke-width="2.5" />
+        <ellipse cx="174" cy="150" rx="12" ry="9" fill="#CFA072" stroke="#8B6343" stroke-width="2.5" />
+
+        <!-- きらきら装飾 -->
+        <g id="sparkleGroup" opacity="0.35">
+          <path d="M36 56 L40 66 L50 70 L40 74 L36 84 L32 74 L22 70 L32 66 Z" fill="#FBBF24" />
+          <path d="M222 48 L225 56 L233 59 L225 62 L222 70 L219 62 L211 59 L219 56 Z" fill="#F472B6" />
+          <circle cx="212" cy="112" r="4" fill="#A78BFA" />
+        </g>
       </svg>
-      <div class="pass-caption">
-        <div id="passHeadline" class="pass-headline">パスケースはおやすみ中</div>
-        <div id="serialPill" class="serial-pill is-idle">1回につき10pt消費してタッチできます</div>
+      <div class="inro-caption">
+        <div id="inroHeadline" class="inro-headline">印籠はねむねむ中…</div>
+        <div id="serialPill" class="serial-pill is-idle">1回につき10pt消費して発動します</div>
       </div>
     </section>
 
     <div id="match-banner" class="match-banner" data-tier="3" role="status" aria-live="polite">
-      <span id="match-badge" class="match-badge">朝一番パス</span>
+      <span id="match-badge" class="match-badge">先駆け印籠</span>
       <div>
-        <div id="match-main" class="match-main">本日の小田急線・一番乗り（お出かけモード）</div>
+        <div id="match-main" class="match-main">本日の小田急線・一番乗り（開拓者モード）</div>
         <div id="match-sub" class="match-sub">※混雑・車両状況により着席を保証するものではありません</div>
       </div>
     </div>
 
     <button id="activateBtn" class="action-btn is-ready" type="button">
-      パスをタッチする（-10pt）
+      印籠をかざす（-10pt）
     </button>
 
     <footer class="footer-card">
       <div class="points-row">
-        <span class="points-label">保有ポイント（タッチ：<span id="castCountValue">0</span>回）</span>
+        <span class="points-label">保有ポイント（発動：<span id="castCountValue">0</span>回）</span>
         <div class="points-right">
           <span id="pointsValue" class="points-value">保有：120pt</span>
           <span id="pointsDelta" class="points-delta" hidden>-10pt</span>
@@ -566,7 +626,7 @@
         <h2 class="sheet-title">ポイントを購入する</h2>
         <button type="button" class="close-btn" data-close="buyModal">閉じる</button>
       </div>
-      <div class="field-label">現在の残高：<strong id="buyModalBalance">120pt</strong>（タッチ1回＝10pt消費）</div>
+      <div class="field-label">現在の残高：<strong id="buyModalBalance">120pt</strong>（発動1回＝10pt消費）</div>
       <div id="packList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div class="notice-box">
         ※Web決済（Stripe Payment Link等）で売上を受け取る想定です。本番運用時はWebhook／GAS側で残高を検証・加算してください。
@@ -634,8 +694,8 @@
         sub.textContent = "同便・同号車は集計拡大中（着席保証なし）";
       } else {
         banner.dataset.tier = "3";
-        badge.textContent = "朝一番パス";
-        main.textContent = "本日の小田急線・一番乗り（お出かけモード）";
+        badge.textContent = "先駆け印籠";
+        main.textContent = "本日の小田急線・一番乗り（開拓者モード）";
         sub.textContent = "※混雑・車両状況により着席を保証するものではありません";
       }
     }
@@ -701,9 +761,9 @@
           { id: "keio", name: "京王線", note: "新宿エリアの通勤需要", votes: 9 }
         ],
         packs: [
-          { id: "pack_100", name: "お試しパック", points: 100, priceLabel: "¥120", note: "タッチ10回分", popular: false },
-          { id: "pack_350", name: "通勤パック", points: 350, priceLabel: "¥380", note: "タッチ35回分（人気）", popular: true },
-          { id: "pack_800", name: "定期券パック", points: 800, priceLabel: "¥780", note: "タッチ80回分", popular: false }
+          { id: "pack_100", name: "お試しパック", points: 100, priceLabel: "¥120", note: "発動10回分", popular: false },
+          { id: "pack_350", name: "通勤パック", points: 350, priceLabel: "¥380", note: "発動35回分（人気）", popular: true },
+          { id: "pack_800", name: "定期券パック", points: 800, priceLabel: "¥780", note: "発動80回分", popular: false }
         ]
       };
 
@@ -788,7 +848,7 @@
         const el = document.getElementById("pointsDelta");
         el.hidden = false;
         el.textContent = delta < 0 ? `${delta}pt` : `+${delta}pt`;
-        el.classList.toggle("is-minus", delta < 0);
+        el.classList.toggle("is-plus", delta > 0);
       }
 
       function showToast(msg) {
@@ -805,27 +865,34 @@
         document.getElementById("lineHeaderLabel").textContent = MASTER.lineLabel;
 
         const badge = document.getElementById("statusBadge");
-        badge.textContent = state.isLit ? "タッチ済み" : (canAfford ? "おやすみ中" : "残高不足");
+        badge.textContent = state.isLit ? "光臨中！" : (canAfford ? "おねむり待機中" : "残高不足");
         badge.classList.toggle("is-active", state.isLit);
 
         document.getElementById("contextRoute").textContent = `${state.context.trainType}｜${state.context.board} → ${state.context.alight}`;
         document.getElementById("contextMeta").innerHTML = `<span>${state.context.car}号車</span><span>${state.context.door}番ドア</span><span>朝8時台想定</span>`;
 
-        const stage = document.getElementById("passStage");
+        const stage = document.getElementById("inroStage");
         stage.classList.toggle("is-lit", state.isLit);
-        document.getElementById("passHeadline").textContent = state.isLit ? "朝焼けパス きらめき中！" : "パスケースはおやすみ中";
+        document.getElementById("faceIdle").setAttribute("opacity", state.isLit ? "0" : "1");
+        document.getElementById("faceLit").setAttribute("opacity", state.isLit ? "1" : "0");
+        document.getElementById("inroAura").setAttribute("opacity", state.isLit ? "0.65" : "0");
+        document.getElementById("sparkleGroup").setAttribute("opacity", state.isLit ? "1" : "0.35");
+
+        document.getElementById("inroHeadline").textContent = state.isLit ? "席取印籠 発動中！" : "印籠はねむねむ中…";
         const pill = document.getElementById("serialPill");
         pill.classList.toggle("is-idle", !state.isLit);
         pill.textContent = state.isLit
-          ? `パス #${state.serialBase || "A8F2"} ｜ 第${state.castCount}回タッチ`
-          : (canAfford ? `1回につき${CAST_COST}pt消費してタッチできます` : `残高不足（あと${CAST_COST - state.points}ptで購入可能）`);
+          ? `券面 #${state.serialBase || "A8F2"} ｜ 第${state.castCount}回発動`
+          : (canAfford ? `1回につき${CAST_COST}pt消費して発動します` : `残高不足（あと${CAST_COST - state.points}ptで購入可能）`);
 
         const activateBtn = document.getElementById("activateBtn");
         activateBtn.disabled = isSubmittingCast;
-        activateBtn.className = "action-btn " + (isSubmittingCast ? "is-busy" : (!canAfford ? "is-buy" : "is-ready"));
+        activateBtn.className = "action-btn " + (isSubmittingCast ? "is-busy" : (!canAfford ? "is-buy" : (state.isLit ? "is-lit" : "is-ready")));
         activateBtn.textContent = isSubmittingCast
           ? "通信中…二重押し防止中"
-          : (!canAfford ? `残高不足：ポイントを購入する（必要${CAST_COST}pt）` : `パスをタッチする（-${CAST_COST}pt）`);
+          : (!canAfford
+            ? `残高不足：ポイントを購入する（必要${CAST_COST}pt）`
+            : (state.isLit ? `光臨中！もう一度かざす（-${CAST_COST}pt）` : `印籠をかざす（-${CAST_COST}pt）`));
 
         document.getElementById("castCountValue").textContent = String(state.castCount || 0);
         document.getElementById("pointsValue").textContent = `保有：${state.points}pt`;
@@ -908,10 +975,10 @@
           state.isLit = true;
           state.castCount = (state.castCount || 0) + 1;
           state.serialBase = generateCode4();
-          appendLedger(`パスタッチ（${state.context.trainType}・${state.context.car}号車）`, -CAST_COST);
+          appendLedger(`印籠発動（${state.context.trainType}・${state.context.car}号車）`, -CAST_COST);
           saveState();
           setDeltaBadge(-CAST_COST);
-          showToast(`パスをタッチしました（-${CAST_COST}pt）`);
+          showToast(`印籠が光臨しました（-${CAST_COST}pt）`);
         } catch (_) {
           showToast("通信に失敗しました。残高は減算されていません");
         } finally {
